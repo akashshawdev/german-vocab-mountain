@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IBM Machine Learning | VokabelBerg</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f7f7f2;color:#1a1a1a;min-height:100vh;opacity:0;transition:opacity 0.35s ease}
+.back-btn{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:#888;text-decoration:none;padding:4px 8px;border-radius:6px;transition:color 0.15s}
+.back-btn:hover{color:#3B82F6}
+.topbar{background:#fff;border-bottom:1px solid #e8e8e2;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200}
+.logo{font-size:17px;font-weight:700}.logo span{color:#3B82F6}
+.badge{display:inline-block;font-size:11px;font-weight:600;padding:2px 7px;background:#EFF6FF;color:#1D4ED8;border-radius:10px;margin-left:6px;vertical-align:middle}
+.topbar-right{display:flex;align-items:center;gap:12px}
+.stats-top{font-size:12px;color:#999}
+.btn-reset{padding:5px 12px;font-size:12px;border:1px solid #e0e0d8;border-radius:7px;background:#fff;color:#888;cursor:pointer}
+.btn-reset:hover{border-color:#D85A30;color:#D85A30;background:#fff6f4}
+.nav-wrap{background:#fff;border-bottom:1px solid #e8e8e2;padding:12px 20px}
+.day-title{font-size:13px;font-weight:600;color:#333;text-align:center;margin-bottom:8px}
+.slider-row{display:flex;align-items:center;gap:10px;max-width:640px;margin:0 auto}
+.day-slider{flex:1;accent-color:#3B82F6;cursor:pointer}
+.slider-lbl{font-size:11px;color:#aaa;min-width:28px;text-align:center}
+.prog-row{display:flex;align-items:center;gap:10px;max-width:640px;margin:8px auto 0}
+.prog-bar{flex:1;height:4px;background:#eee;border-radius:2px;overflow:hidden}
+.prog-fill{height:100%;background:#3B82F6;border-radius:2px;transition:width .3s}
+.prog-txt{font-size:11px;color:#aaa;min-width:100px;text-align:right}
+.filter-bar{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:8px 16px;background:#fff;border-bottom:1px solid #e8e8e2}
+.filter-btn{padding:4px 11px;font-size:12px;border:1px solid #e0e0d8;border-radius:20px;background:#fff;color:#777;cursor:pointer}
+.filter-btn:hover{border-color:#3B82F6;color:#3B82F6}
+.filter-btn.on{background:#EFF6FF;color:#1D4ED8;border-color:#93C5FD;font-weight:500}
+.cols-scroll{padding:0 24px 24px}
+.cols-wrap{display:grid;grid-template-columns:repeat(6,1fr);border-top:1px solid #e8e8e2;border-left:1px solid #e8e8e2;max-width:1200px;margin:0 auto}
+.day-col{border-right:1px solid #e8e8e2;border-bottom:1px solid #e8e8e2;background:#fff;min-width:0}
+.day-col:last-child{}
+.col-header{padding:12px 10px 8px;border-bottom:1px solid #f0f0ea;text-align:center;position:sticky;top:0;background:#fff;z-index:10}
+.col-title{font-size:13px;font-weight:700;color:#1a1a1a;display:block}
+.col-sub{font-size:11px;color:#3B82F6;display:block;margin-top:1px}
+.col-prog-wrap{height:3px;background:#eee;border-radius:2px;margin:6px 10px 0;overflow:hidden}
+.col-prog-fill{height:100%;background:#3B82F6;border-radius:2px;transition:width .3s}
+.col-prog-label{font-size:10px;color:#bbb;text-align:center;margin-top:3px}
+.word-list{padding:6px 4px 12px}
+.word-item{padding:8px 14px;font-size:14px;cursor:pointer;border-radius:6px;margin:2px 4px;color:#222;line-height:1.4;user-select:none;transition:background .1s}
+.word-item:hover{background:#eff6ff}
+.word-item.known{background:#EFF6FF;color:#1D4ED8}
+.word-item.unknown{background:#FEF0EC;color:#993C1D}
+.word-item.active-word{outline:1.5px solid #3B82F6;outline-offset:-1px;background:#eff6ff}
+.shortcuts{text-align:center;font-size:11px;color:#ccc;padding:6px 16px 12px}
+kbd{display:inline-block;font-size:10px;padding:1px 5px;border:1px solid #ddd;border-radius:3px;color:#bbb;margin:0 1px;font-family:monospace}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:1000;padding:16px}
+.modal{background:#fff;border-radius:16px;padding:24px 26px;width:100%;max-width:460px;max-height:88vh;overflow-y:auto;position:relative;box-shadow:0 12px 48px rgba(0,0,0,.18)}
+.modal-close{position:absolute;top:14px;right:14px;background:none;border:none;font-size:20px;cursor:pointer;color:#aaa;padding:2px 6px;border-radius:4px}
+.modal-close:hover{background:#f5f5f0;color:#555}
+.mword-row{display:flex;align-items:center;gap:8px;margin-bottom:3px;flex-wrap:wrap}
+.mword{font-size:21px;font-weight:700;color:#1a1a1a}
+.marticle{font-size:21px;font-weight:700;color:#3B82F6}
+.maudio{background:none;border:none;cursor:pointer;font-size:17px;padding:0;line-height:1;color:#E09B2A}
+.mtype{font-size:13px;color:#999;margin-bottom:10px;font-style:italic}
+.mdef-de{font-size:14px;color:#222;margin-bottom:3px;display:flex;align-items:flex-start;gap:7px;line-height:1.5}
+.mdef-de::before,.mdef-en::before,.msyn::before{content:'·';color:#ccc;flex-shrink:0;margin-top:2px}
+.mdef-en{font-size:14px;color:#666;display:flex;align-items:flex-start;gap:7px;line-height:1.5}
+.mexample{font-size:13px;font-style:italic;color:#888;margin:10px 0 0;line-height:1.6}
+.mexample u{text-decoration:underline;color:#444}
+.msyn-label{font-size:13px;font-weight:600;color:#7B5EA7;margin:14px 0 5px}
+.msyn{font-size:13px;color:#777;display:flex;align-items:center;gap:7px;margin-bottom:3px}
+.msyn::before{content:'·';color:#ccc}
+.mnotes{width:100%;margin-top:14px;padding:10px 12px;font-size:13px;border:1px solid #e5e5de;border-radius:8px;background:#fafaf8;color:#222;resize:vertical;min-height:76px;font-family:inherit;line-height:1.5}
+.mnotes:focus{outline:none;border-color:#3B82F6}
+.mnotes-hint{font-size:11px;color:#D85A30;margin-top:4px}
+.mactions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.btn-k{padding:9px 20px;font-size:13px;font-weight:500;border:none;border-radius:9px;background:#3B82F6;color:#fff;cursor:pointer}
+.btn-k:hover{background:#1D4ED8}
+.btn-u{padding:9px 20px;font-size:13px;font-weight:500;border:none;border-radius:9px;background:#D85A30;color:#fff;cursor:pointer}
+.btn-u:hover{background:#993C1D}
+.confirm-overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:2000;padding:16px}
+.confirm-box{background:#fff;border-radius:14px;padding:24px;max-width:340px;width:100%;text-align:center;box-shadow:0 8px 32px rgba(0,0,0,.15)}
+.confirm-box h3{font-size:16px;margin-bottom:8px}
+.confirm-box p{font-size:13px;color:#888;margin-bottom:18px;line-height:1.5}
+.confirm-btns{display:flex;gap:8px;justify-content:center}
+.cbtn-cancel{padding:8px 20px;font-size:13px;border:1px solid #e0e0d8;border-radius:8px;background:#fff;color:#666;cursor:pointer}
+.cbtn-confirm{padding:8px 20px;font-size:13px;border:none;border-radius:8px;background:#D85A30;color:#fff;cursor:pointer;font-weight:500}
+.filter-actions{display:flex;align-items:center;gap:6px;margin-left:8px;padding-left:10px;border-left:1px solid #e0e0d8}
+.action-btn{padding:4px 11px;font-size:12px;border:1px solid #e0e0d8;border-radius:20px;background:#fff;color:#777;cursor:pointer;white-space:nowrap}
+.action-btn:hover{border-color:#3B82F6;color:#3B82F6;background:#eff6ff}
+.auto-toggle{display:flex;align-items:center;gap:8px;font-size:12px;color:#888;cursor:pointer;user-select:none}
+.auto-toggle input[type=checkbox]{display:none}
+.toggle-track{width:36px;height:20px;background:#ddd;border-radius:10px;position:relative;transition:background .2s;flex-shrink:0}
+.toggle-track::after{content:'';position:absolute;width:16px;height:16px;background:#fff;border-radius:50%;top:2px;left:2px;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.auto-toggle input:checked + .toggle-track{background:#3B82F6}
+.auto-toggle input:checked + .toggle-track::after{left:18px}
+.auto-toggle{display:flex;align-items:center;gap:8px;font-size:12px;color:#888;cursor:pointer;user-select:none}
+.toggle-track{width:36px;height:20px;background:#ddd;border-radius:10px;position:relative;transition:background .2s;flex-shrink:0}
+.toggle-track.on{background:#3B82F6}
+.toggle-thumb{width:16px;height:16px;background:#fff;border-radius:50%;position:absolute;top:2px;left:2px;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.toggle-track.on .toggle-thumb{left:18px}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div style="display:flex;align-items:center;gap:10px">
+    <a class="back-btn" href="index.html" onclick="goBack(event)">&#8592; Zur&uuml;ck</a>
+    <div class="logo">ML<span>Berg</span> &#129302; <span class="badge">IBM ML</span></div>
+  </div>
+  <div class="topbar-right">
+    <div class="stats-top" id="stats-top">100 Terms</div>
+  <label class="auto-toggle" title="Auto-Popup: naechstes Wort automatisch oeffnen">
+    <input type="checkbox" id="auto-popup-toggle" onchange="toggleAutoPopup(this.checked)">
+    <span class="toggle-track"></span>
+    <span id="toggle-label">Auto-Popup: Aus</span>
+  </label>
+  <button class="btn-reset" onclick="showReset()">&#8634; Fortschritt zuruecksetzen</button>
+  </div>
+</div>
+
+<div class="nav-wrap" id="nav-wrap">
+  <div class="day-title" id="day-title">Group 1 of 7</div>
+  <div class="slider-row">
+    <span class="slider-lbl">1</span>
+    <input type="range" min="1" max="7" value="1" id="day-slider" class="day-slider">
+    <span class="slider-lbl">7</span>
+  </div>
+  <div class="prog-row">
+    <div class="prog-bar"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+    <div class="prog-txt" id="prog-txt">0 bekannt</div>
+  </div>
+</div>
+
+<div class="filter-bar">
+  <button class="filter-btn on" data-type="all" onclick="setFilter('all')">All</button>
+  <button class="filter-btn" data-type="noun" onclick="setFilter('noun')">Category</button>
+  <button class="filter-btn" data-type="verb" onclick="setFilter('verb')">Algorithm</button>
+  <button class="filter-btn" data-type="adjective" onclick="setFilter('adjective')">Tool</button>
+  <button class="filter-btn" data-type="other" onclick="setFilter('other')">Other</button>
+  <div class="filter-actions" id="alle-actions">
+    <button class="action-btn" onclick="shuffleEverything()">⇄ Shuffle Everything</button>
+    <button class="action-btn" onclick="shuffleWithinGroups()">⇄ Shuffle Within Groups</button>
+    <button class="action-btn" onclick="sortByColor()">&#9632; Sort By Color</button>
+  </div>
+</div>
+
+<div class="cols-scroll" id="cols-scroll">
+  <div class="cols-wrap" id="cols-wrap"></div>
+</div>
+
+<div style="text-align:center;font-size:13px;color:#aaa;padding:8px 0 16px">Mit &#10084;&#65039; von Akash gemacht</div>
+<div class="shortcuts">
+  <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> navigate &nbsp;&middot;&nbsp; <kbd>&larr;</kbd><kbd>&rarr;</kbd> Tag &nbsp;&middot;&nbsp; <kbd>F</kbd> Popup &nbsp;&middot;&nbsp; <kbd>Q</kbd> sprechen &nbsp;&middot;&nbsp; <kbd>G</kbd> known &nbsp;&middot;&nbsp; <kbd>R</kbd> unknown
+</div>
+
+<div class="overlay" id="overlay" style="display:none" onclick="overlayClick(event)">
+  <div class="modal" id="modal">
+    <button class="modal-close" onclick="closeModal()">&#x2715;</button>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<div class="confirm-overlay" id="confirm-overlay" style="display:none">
+  <div class="confirm-box">
+    <h3>Fortschritt zuruecksetzen?</h3>
+    <p>Alle Markierungen und Notizen werden dauerhaft geloscht.</p>
+    <div class="confirm-btns">
+      <button class="cbtn-cancel" onclick="hideReset()">Abbrechen</button>
+      <button class="cbtn-confirm" onclick="doReset()">Ja, zuruecksetzen</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const VOCAB_DATA = [{"word":"Supervised Learning","article":"","word_type":"Core ML","definition_de":"Learning from labelled input-output pairs to predict outcomes on new data.","definition_en":"Teaching with flashcards that show the correct answer.","synonyms":"Unsupervised Learning, Labels, Training Data","example_sentence":"Spam filter trained on emails labelled spam/not-spam.","difficulty":"Beginner","day":"1"},{"word":"Unsupervised Learning","article":"","word_type":"Core ML","definition_de":"Finding hidden patterns in data without labelled responses.","definition_en":"Sorting Lego bricks by colour with no instructions.","synonyms":"Clustering, Dimensionality Reduction","example_sentence":"Customer segmentation where the model discovers natural groups.","difficulty":"Beginner","day":"1"},{"word":"Regression","article":"","word_type":"Supervised ML","definition_de":"Predicts a continuous numerical output from input features.","definition_en":"Estimating a house price from its size and location.","synonyms":"Linear Regression, MSE, Overfitting","example_sentence":"Predicting tomorrow's temperature from historical weather data.","difficulty":"Beginner","day":"1"},{"word":"Classification","article":"","word_type":"Supervised ML","definition_de":"Predicts which discrete category an input belongs to.","definition_en":"Sorting photos into 'cat' or 'dog' buckets.","synonyms":"Logistic Regression, SVM, Decision Tree","example_sentence":"Email spam detection; medical diagnosis (cancer/no cancer).","difficulty":"Beginner","day":"1"},{"word":"Linear Regression","article":"","word_type":"Algorithm","definition_de":"Models a straight-line relationship between input and a continuous output.","definition_en":"Drawing the best-fit line through a scatter plot.","synonyms":"MSE, Gradient Descent, Overfitting","example_sentence":"Predicting sales revenue based on advertising budget.","difficulty":"Beginner","day":"1"},{"word":"Logistic Regression","article":"","word_type":"Algorithm","definition_de":"Estimates class probability using the sigmoid function; output is between 0 and 1.","definition_en":"A dial that outputs a probability between 0 and 1.","synonyms":"Sigmoid, Classification, ROC Curve","example_sentence":"Predicting whether a customer will churn (yes/no).","difficulty":"Beginner","day":"1"},{"word":"Decision Tree","article":"","word_type":"Algorithm","definition_de":"A tree-shaped model that splits data on feature thresholds to reach a prediction.","definition_en":"A flowchart of yes/no questions leading to an answer.","synonyms":"Random Forest, Gini Impurity, Pruning","example_sentence":"Credit approval: income > 50k? → next question → approve/reject.","difficulty":"Beginner","day":"1"},{"word":"Random Forest","article":"","word_type":"Ensemble","definition_de":"Combines many decision trees, averaging predictions to reduce variance.","definition_en":"Asking 100 experts and taking a majority vote.","synonyms":"Bagging, Decision Tree, Overfitting","example_sentence":"Predicting house prices more accurately than a single tree.","difficulty":"Intermediate","day":"1"},{"word":"Support Vector Machine (SVM)","article":"","word_type":"Algorithm","definition_de":"Finds the hyperplane that maximises the margin between classes.","definition_en":"Drawing the widest possible road between two groups of points.","synonyms":"Kernel Trick, Margin, Classification","example_sentence":"Classifying tumours as benign/malignant from medical images.","difficulty":"Intermediate","day":"1"},{"word":"K-Nearest Neighbours (KNN)","article":"","word_type":"Algorithm","definition_de":"Classifies a point by majority vote of its k closest neighbours.","definition_en":"Guessing someone's taste by looking at their 5 closest friends.","synonyms":"Distance Metric, Euclidean Distance","example_sentence":"Recommending a movie based on ratings of similar users.","difficulty":"Beginner","day":"1"},{"word":"K-Means Clustering","article":"","word_type":"Algorithm","definition_de":"Partitions data into k clusters by minimising intra-cluster distance.","definition_en":"Grouping cities on a map around k central hubs.","synonyms":"Centroids, Elbow Method, Unsupervised","example_sentence":"Customer segmentation by purchase behaviour.","difficulty":"Beginner","day":"1"},{"word":"Principal Component Analysis (PCA)","article":"","word_type":"Dimensionality Reduction","definition_de":"Transforms features into orthogonal principal components ranked by variance.","definition_en":"Compressing a 3D photo into 2D with minimal info loss.","synonyms":"Variance, Eigenvalues, Curse of Dimensionality","example_sentence":"Reducing 100 gene-expression features to 5 for visualisation.","difficulty":"Intermediate","day":"1"},{"word":"Neural Network","article":"","word_type":"Deep Learning","definition_de":"Layers of interconnected nodes that learn hierarchical feature representations.","definition_en":"Mimicking how the brain processes signals layer by layer.","synonyms":"Activation Function, Backpropagation, Weights","example_sentence":"Image recognition: pixels → edges → shapes → 'cat'.","difficulty":"Intermediate","day":"1"},{"word":"Gradient Descent","article":"","word_type":"Optimisation","definition_de":"Iteratively adjusts model parameters in the direction of steepest loss decrease.","definition_en":"Rolling a ball down a hilly landscape to find the lowest point.","synonyms":"Learning Rate, Loss Function, Backpropagation","example_sentence":"Training a neural network by updating weights each mini-batch.","difficulty":"Intermediate","day":"1"},{"word":"Backpropagation","article":"","word_type":"Deep Learning","definition_de":"Computes gradients of the loss w.r.t. each weight by the chain rule backwards through the network.","definition_en":"Tracing an error back through a factory line to find its origin.","synonyms":"Gradient Descent, Chain Rule, Neural Network","example_sentence":"Training a CNN to recognise handwritten digits.","difficulty":"Advanced","day":"1"},{"word":"Overfitting","article":"","word_type":"Model Evaluation","definition_de":"Model memorises training data and performs poorly on unseen data.","definition_en":"Memorising exam answers without understanding the subject.","synonyms":"Regularisation, Bias-Variance, Cross-Validation","example_sentence":"A 1000-leaf tree fits training data perfectly but fails on test data.","difficulty":"Beginner","day":"2"},{"word":"Cross-Validation","article":"","word_type":"Model Evaluation","definition_de":"Evaluating performance by rotating which data subset is used for validation.","definition_en":"Dividing a test into multiple rounds so every student is both examiner and examinee.","synonyms":"Overfitting, Train/Test Split, Hyperparameter","example_sentence":"5-fold CV to estimate generalisation error without a separate test set.","difficulty":"Beginner","day":"2"},{"word":"Regularisation","article":"","word_type":"Model Evaluation","definition_de":"Penalises model complexity to prevent overfitting (L1=Lasso, L2=Ridge).","definition_en":"Adding a penalty to discourage excessive claims in a contract.","synonyms":"Lasso, Ridge, Overfitting","example_sentence":"Ridge regression shrinks coefficients to reduce variance.","difficulty":"Intermediate","day":"2"},{"word":"Bias-Variance Tradeoff","article":"","word_type":"Model Evaluation","definition_de":"Balancing underfitting (high bias) vs overfitting (high variance).","definition_en":"Steering between being too rigid and too erratic.","synonyms":"Overfitting, Regularisation, Model Complexity","example_sentence":"A simple linear model has high bias; a deep tree has high variance.","difficulty":"Intermediate","day":"2"},{"word":"Confusion Matrix","article":"","word_type":"Evaluation Metric","definition_de":"Table showing TP, TN, FP, FN counts for a classifier.","definition_en":"A 2×2 score card for a binary classifier.","synonyms":"Precision, Recall, F1-Score, ROC","example_sentence":"Evaluating a fraud detection model: how many real frauds were caught?","difficulty":"Beginner","day":"2"},{"word":"ROC Curve / AUC","article":"","word_type":"Evaluation Metric","definition_de":"Plots TPR vs FPR; AUC measures overall discriminative power.","definition_en":"A graph showing cost/benefit at different decision thresholds.","synonyms":"Confusion Matrix, Threshold, Classification","example_sentence":"Comparing two diagnostic tests at equal false-alarm rate.","difficulty":"Intermediate","day":"2"},{"word":"Ensemble Methods","article":"","word_type":"Advanced ML","definition_de":"Combine multiple models to produce better predictions than any single model.","definition_en":"A panel of judges averaging scores is fairer than one judge.","synonyms":"Bagging, Boosting, Random Forest","example_sentence":"XGBoost winning Kaggle competitions by stacking many trees.","difficulty":"Intermediate","day":"2"},{"word":"Boosting / XGBoost","article":"","word_type":"Advanced ML","definition_de":"Sequentially builds models where each corrects the previous one's errors.","definition_en":"Each apprentice learns specifically from the master's past mistakes.","synonyms":"Gradient Boosting, Ensemble, Decision Tree","example_sentence":"XGBoost predicting click-through rate in online advertising.","difficulty":"Advanced","day":"2"},{"word":"Reinforcement Learning","article":"","word_type":"Core ML","definition_de":"An agent learns a policy by receiving rewards/penalties from an environment.","definition_en":"Training a dog with treats until it learns a trick.","synonyms":"Policy, Reward, Q-Learning, Agent","example_sentence":"AlphaGo learning to play Go by playing millions of self-play games.","difficulty":"Advanced","day":"2"},{"word":"Time Series Analysis","article":"","word_type":"Specialisation","definition_de":"Analysing sequential time-indexed data to detect trends, seasonality, and forecast.","definition_en":"Reading a diary chronologically to spot recurring patterns.","synonyms":"ARIMA, Seasonality, Stationarity","example_sentence":"Forecasting monthly electricity demand from 5 years of meter readings.","difficulty":"Intermediate","day":"2"},{"word":"Feature Engineering","article":"","word_type":"Data Prep","definition_de":"Creating, transforming, or selecting input features to improve model performance.","definition_en":"Choosing which ingredients give the best recipe result.","synonyms":"One-Hot Encoding, Normalisation, PCA","example_sentence":"Converting raw timestamps into 'hour of day' and 'day of week'.","difficulty":"Intermediate","day":"2"},{"word":"Hyperparameter Tuning","article":"","word_type":"Optimisation","definition_de":"Searching for optimal settings (learning rate, tree depth) that control model training.","definition_en":"Adjusting oven temperature and baking time for the perfect cake.","synonyms":"Grid Search, Random Search, Cross-Validation","example_sentence":"Grid-searching SVM's C and gamma to maximise validation accuracy.","difficulty":"Intermediate","day":"2"},{"word":"Recommender System","article":"","word_type":"Application","definition_de":"System that predicts user preferences and suggests relevant items.","definition_en":"A friend who always recommends exactly the movie you'll love.","synonyms":"Collaborative Filtering, Matrix Factorisation, KNN","example_sentence":"Netflix's 'Because you watched X, try Y' engine.","difficulty":"Intermediate","day":"2"},{"word":"Collaborative Filtering","article":"","word_type":"Recommender","definition_de":"Predicts preferences based on collective behaviour of similar users.","definition_en":"Asking people with similar taste what they enjoyed.","synonyms":"Matrix Factorisation, Cosine Similarity","example_sentence":"Amazon 'customers who bought this also bought...' feature.","difficulty":"Intermediate","day":"2"},{"word":"Scikit-learn","article":"","word_type":"Tool","definition_de":"Python library providing a consistent API for ML algorithms, preprocessing, and evaluation.","definition_en":"A Swiss Army knife for machine learning in Python.","synonyms":"Python, Pandas, NumPy","example_sentence":"Fitting a Random Forest in 3 lines: import, fit, predict.","difficulty":"Beginner","day":"2"},{"word":"Activation Function","article":"","word_type":"Deep Learning","definition_de":"Non-linear function applied after each neuron to introduce non-linearity (ReLU, sigmoid, tanh).","definition_en":"A gate that decides how much signal passes through a neuron.","synonyms":"ReLU, Sigmoid, Neural Network","example_sentence":"ReLU converts negative values to 0, speeding up deep network training.","difficulty":"Intermediate","day":"3"},{"word":"Convolutional Neural Network (CNN)","article":"","word_type":"Deep Learning","definition_de":"Neural network with convolutional layers that detect local spatial features in images.","definition_en":"A sliding magnifying glass that scans an image for edges and shapes.","synonyms":"Pooling, Filters, Computer Vision","example_sentence":"ResNet classifying 1000 ImageNet categories with >95% top-5 accuracy.","difficulty":"Advanced","day":"3"},{"word":"Recurrent Neural Network (RNN)","article":"","word_type":"Deep Learning","definition_de":"Neural network with loops allowing information to persist across sequence steps.","definition_en":"A reader who remembers the previous sentence while reading the current one.","synonyms":"LSTM, GRU, Sequence Modelling","example_sentence":"Predicting the next word in a sentence using prior words as context.","difficulty":"Advanced","day":"3"},{"word":"LSTM (Long Short-Term Memory)","article":"","word_type":"Deep Learning","definition_de":"RNN variant with gating mechanisms to learn long-range dependencies without vanishing gradients.","definition_en":"A notepad with a highlighter — important info stays, irrelevant info fades.","synonyms":"RNN, GRU, Vanishing Gradient","example_sentence":"Speech recognition model remembering context across long audio sequences.","difficulty":"Advanced","day":"3"},{"word":"Transfer Learning","article":"","word_type":"Deep Learning","definition_de":"Reusing a pre-trained model's weights as a starting point for a new task.","definition_en":"Applying your driving skills to learn to drive a different car faster.","synonyms":"Fine-Tuning, Pre-trained Model, CNN","example_sentence":"Fine-tuning ResNet-50 (trained on ImageNet) to classify medical X-rays.","difficulty":"Intermediate","day":"3"},{"word":"Batch Normalisation","article":"","word_type":"Deep Learning","definition_de":"Normalises layer inputs within each mini-batch to stabilise and speed up training.","definition_en":"Resetting the scale to zero between batches of measurements.","synonyms":"Mini-batch, Gradient Descent, Neural Network","example_sentence":"Adding BatchNorm layers to a deep CNN to train 10× faster.","difficulty":"Advanced","day":"3"},{"word":"Dropout","article":"","word_type":"Regularisation","definition_de":"Randomly sets a fraction of neurons to zero during training to prevent co-adaptation.","definition_en":"Randomly removing team members during practice so the team doesn't rely on any one person.","synonyms":"Regularisation, Overfitting, Neural Network","example_sentence":"Dropout(0.5) in a dense layer halves overfitting on a small text dataset.","difficulty":"Intermediate","day":"3"},{"word":"Loss Function","article":"","word_type":"Optimisation","definition_de":"Quantifies the difference between predicted and true values; the signal for learning.","definition_en":"The score that tells you how wrong your answer is.","synonyms":"Gradient Descent, Backpropagation, MSE","example_sentence":"Cross-entropy loss for classification; MSE for regression.","difficulty":"Beginner","day":"3"},{"word":"Learning Rate","article":"","word_type":"Optimisation","definition_de":"Controls the size of parameter update steps during gradient descent.","definition_en":"The step size you take when walking downhill toward the lowest point.","synonyms":"Gradient Descent, Adam, Scheduler","example_sentence":"LR=0.001 often works well; too large causes divergence, too small is slow.","difficulty":"Intermediate","day":"3"},{"word":"Adam Optimiser","article":"","word_type":"Optimisation","definition_de":"Adaptive gradient descent combining momentum and per-parameter learning rates.","definition_en":"Gradient descent that remembers past steps and adjusts its stride automatically.","synonyms":"SGD, Learning Rate, Momentum","example_sentence":"Default optimiser for training most modern neural networks.","difficulty":"Intermediate","day":"3"},{"word":"Epoch","article":"","word_type":"Training","definition_de":"One complete pass through the entire training dataset.","definition_en":"Reading an entire textbook from cover to cover once.","synonyms":"Mini-batch, Gradient Descent, Convergence","example_sentence":"Training for 100 epochs means the model sees all training examples 100 times.","difficulty":"Beginner","day":"3"},{"word":"Mini-batch Gradient Descent","article":"","word_type":"Optimisation","definition_de":"Updates weights using a small random subset of training data per step.","definition_en":"Taking small, frequent opinion polls rather than waiting for a full census.","synonyms":"Gradient Descent, Epoch, Stochastic","example_sentence":"SGD with batch_size=32 updates weights 1000× per epoch on 32k samples.","difficulty":"Beginner","day":"3"},{"word":"Precision","article":"","word_type":"Evaluation Metric","definition_de":"Of all positive predictions, the fraction that are truly positive. TP/(TP+FP).","definition_en":"Of all people you said have the disease, how many actually do?","synonyms":"Recall, F1-Score, Confusion Matrix","example_sentence":"Email filter precision: 95% of flagged emails are actually spam.","difficulty":"Beginner","day":"3"},{"word":"Recall","article":"","word_type":"Evaluation Metric","definition_de":"Of all actual positives, the fraction correctly identified. TP/(TP+FN).","definition_en":"Of all people who actually have the disease, how many did you catch?","synonyms":"Precision, F1-Score, Confusion Matrix","example_sentence":"Cancer screening recall: 98% of actual cancers are detected.","difficulty":"Beginner","day":"3"},{"word":"F1-Score","article":"","word_type":"Evaluation Metric","definition_de":"Harmonic mean of precision and recall; balances both metrics.","definition_en":"A single score that punishes being good at one metric while ignoring the other.","synonyms":"Precision, Recall, Confusion Matrix","example_sentence":"F1=0.91 for a fraud detector that balances catching fraud and false alarms.","difficulty":"Beginner","day":"3"},{"word":"Normalisation / Standardisation","article":"","word_type":"Data Prep","definition_de":"Scaling features to a common range (0–1) or standard normal (mean=0, std=1).","definition_en":"Putting all measurements on the same ruler before comparing them.","synonyms":"Feature Scaling, MinMaxScaler, PCA","example_sentence":"StandardScaler before KNN so that age (0–100) doesn't dominate salary (0–100k).","difficulty":"Beginner","day":"4"},{"word":"One-Hot Encoding","article":"","word_type":"Data Prep","definition_de":"Converting a categorical variable into binary dummy columns.","definition_en":"Turning 'Red/Green/Blue' into three separate yes/no columns.","synonyms":"Categorical Features, Label Encoding","example_sentence":"Encoding 'City' (NY, LA, Chicago) into 3 binary features for a regression model.","difficulty":"Beginner","day":"4"},{"word":"Train/Test Split","article":"","word_type":"Data Prep","definition_de":"Dividing data into separate training and held-out test sets to evaluate generalisation.","definition_en":"Studying with one set of notes and being tested on a different set.","synonyms":"Cross-Validation, Overfitting","example_sentence":"80/20 split: train model on 80%, evaluate on unseen 20%.","difficulty":"Beginner","day":"4"},{"word":"Silhouette Score","article":"","word_type":"Clustering Metric","definition_de":"Measures how similar a point is to its own cluster vs neighbouring clusters (−1 to 1).","definition_en":"Rating how well each person fits into their assigned team vs the next-best team.","synonyms":"K-Means, Clustering, Inertia","example_sentence":"Silhouette=0.7 on K-Means indicates well-separated, compact clusters.","difficulty":"Intermediate","day":"4"},{"word":"DBSCAN","article":"","word_type":"Clustering","definition_de":"Density-based clustering that finds arbitrarily shaped clusters and labels outliers as noise.","definition_en":"Grouping people in a room by where they're standing, ignoring lone stragglers.","synonyms":"K-Means, Outlier Detection, Unsupervised","example_sentence":"Detecting geographic hotspots of crime without knowing the number of clusters.","difficulty":"Intermediate","day":"4"},{"word":"Gaussian Naive Bayes","article":"","word_type":"Algorithm","definition_de":"Probabilistic classifier applying Bayes' theorem with Gaussian feature distributions.","definition_en":"Using prior knowledge + new evidence to update a diagnosis.","synonyms":"Bayes' Theorem, Probabilistic, Classification","example_sentence":"Spam filter using word probabilities to classify emails as spam/not-spam.","difficulty":"Beginner","day":"4"},{"word":"Gini Impurity","article":"","word_type":"Decision Tree","definition_de":"Measures the probability of misclassifying a randomly chosen element in a node.","definition_en":"A score of how mixed a jar of sweets is — 0 means all the same colour.","synonyms":"Decision Tree, Entropy, Information Gain","example_sentence":"Decision tree splits on the feature that minimises Gini impurity at each node.","difficulty":"Intermediate","day":"4"},{"word":"Survival Analysis","article":"","word_type":"Specialisation","definition_de":"Statistical approach to model the time until an event occurs (death, churn, failure).","definition_en":"Estimating how long until a machine breaks down or a customer leaves.","synonyms":"Time Series, Cox Model, Censoring","example_sentence":"Predicting time-to-churn for telecom subscribers using Kaplan-Meier curves.","difficulty":"Advanced","day":"4"},{"word":"Matrix Factorisation","article":"","word_type":"Recommender","definition_de":"Decomposes a user-item matrix into latent factor matrices for collaborative filtering.","definition_en":"Finding hidden 'taste profiles' shared between users and items.","synonyms":"Collaborative Filtering, SVD, Recommender","example_sentence":"SVD decomposing Netflix ratings into user preferences × movie genres.","difficulty":"Advanced","day":"4"},{"word":"Dimensionality Reduction","article":"","word_type":"Data Prep","definition_de":"Reducing the number of features while preserving important information.","definition_en":"Summarising a 100-page report into a 1-page executive summary.","synonyms":"PCA, t-SNE, Curse of Dimensionality","example_sentence":"Projecting 784-pixel MNIST images into 2D for visualisation with t-SNE.","difficulty":"Intermediate","day":"4"},{"word":"Elbow Method","article":"","word_type":"Clustering","definition_de":"Plots inertia vs number of clusters k; the 'elbow' point suggests optimal k.","definition_en":"Finding where adding more buckets stops meaningfully reducing mess.","synonyms":"K-Means, Inertia, Silhouette Score","example_sentence":"Plotting K-Means inertia for k=1..10; elbow at k=4 suggests 4 segments.","difficulty":"Beginner","day":"4"},{"word":"Kernel Trick","article":"","word_type":"SVM","definition_de":"Maps data into a higher-dimensional space implicitly to make it linearly separable.","definition_en":"Adding a third dimension so two tangled rings can be separated by a flat plane.","synonyms":"SVM, RBF, Non-linear Classification","example_sentence":"RBF kernel allows SVM to classify non-linearly separable data like XOR.","difficulty":"Advanced","day":"4"},{"word":"Stationarity","article":"","word_type":"Time Series","definition_de":"A time series whose statistical properties (mean, variance) don't change over time.","definition_en":"A river flowing at a steady rate — not flooding or drying up.","synonyms":"ARIMA, Differencing, ADF Test","example_sentence":"Checking ADF test before fitting ARIMA: raw sales data is non-stationary.","difficulty":"Intermediate","day":"4"},{"word":"ARIMA","article":"","word_type":"Time Series","definition_de":"Autoregressive Integrated Moving Average model for forecasting stationary time series.","definition_en":"A formula combining 'what happened before', 'error memory', and 'smoothing'.","synonyms":"Stationarity, Seasonality, ACF/PACF","example_sentence":"Forecasting monthly airline passengers from 10 years of historical data.","difficulty":"Intermediate","day":"4"},{"word":"Pandas","article":"","word_type":"Tool","definition_de":"Python library for data manipulation and analysis using DataFrames.","definition_en":"Excel for Python — read, filter, merge, and reshape tabular data.","synonyms":"NumPy, Scikit-learn, Data Cleaning","example_sentence":"df.groupby('region')['sales'].sum() to aggregate sales by region.","difficulty":"Beginner","day":"4"},{"word":"NumPy","article":"","word_type":"Tool","definition_de":"Python library for efficient numerical computing using n-dimensional arrays.","definition_en":"A calculator turbocharged for doing maths on thousands of numbers at once.","synonyms":"Pandas, SciPy, Matrices","example_sentence":"np.dot(weights, inputs) computing a neural network layer in one line.","difficulty":"Beginner","day":"5"},{"word":"Matplotlib / Seaborn","article":"","word_type":"Tool","definition_de":"Python visualisation libraries for creating static plots and statistical graphics.","definition_en":"A digital sketchpad for drawing charts directly from Python data.","synonyms":"Pandas, Data Visualisation, EDA","example_sentence":"sns.heatmap(confusion_matrix) to visualise classifier performance.","difficulty":"Beginner","day":"5"},{"word":"Inertia","article":"","word_type":"Clustering","definition_de":"Sum of squared distances from each point to its cluster centroid; lower is better.","definition_en":"How tightly packed each group is around its centre.","synonyms":"K-Means, Elbow Method, Silhouette","example_sentence":"K-Means inertia drops steeply to k=4, then flattens — use 4 clusters.","difficulty":"Beginner","day":"5"},{"word":"t-SNE","article":"","word_type":"Dimensionality Reduction","definition_de":"Non-linear technique that maps high-dimensional data into 2D/3D for visualisation.","definition_en":"Flattening a crumpled 3D map so similar regions are still close in 2D.","synonyms":"PCA, Dimensionality Reduction, Embeddings","example_sentence":"Visualising 784-dim MNIST digit embeddings as coloured 2D clusters.","difficulty":"Advanced","day":"5"},{"word":"Bagging","article":"","word_type":"Ensemble","definition_de":"Trains multiple models on bootstrap samples and aggregates predictions.","definition_en":"Averaging the results of many surveys each taken from a random subset.","synonyms":"Random Forest, Ensemble, Bootstrap","example_sentence":"Random Forest uses bagging: each tree sees a different random sample.","difficulty":"Intermediate","day":"5"},{"word":"Stacking","article":"","word_type":"Ensemble","definition_de":"Trains a meta-model on the out-of-fold predictions of base models.","definition_en":"A panel that first hears from experts, then a chair synthesises their views.","synonyms":"Ensemble, Meta-Learner, Blending","example_sentence":"Stacking LightGBM + XGBoost + Neural Net improves Kaggle leaderboard rank.","difficulty":"Advanced","day":"5"},{"word":"Gradient Boosting","article":"","word_type":"Ensemble","definition_de":"Builds trees sequentially, each fitting the residual errors of the previous.","definition_en":"Each new student focuses only on the mistakes the previous student made.","synonyms":"XGBoost, Boosting, Decision Tree","example_sentence":"GBM predicting customer lifetime value with high accuracy.","difficulty":"Advanced","day":"5"},{"word":"LightGBM","article":"","word_type":"Tool","definition_de":"Fast gradient boosting framework using leaf-wise tree growth for large datasets.","definition_en":"XGBoost's faster sibling that grows trees differently for better efficiency.","synonyms":"XGBoost, Gradient Boosting, Ensemble","example_sentence":"Training on 10M rows in minutes vs hours with traditional GBM.","difficulty":"Advanced","day":"5"},{"word":"Imbalanced Classes","article":"","word_type":"Data Issue","definition_de":"When one class vastly outnumbers another, causing models to ignore the minority class.","definition_en":"A jar with 990 red and 10 blue balls — the model just says 'red' every time.","synonyms":"SMOTE, Class Weight, Precision-Recall","example_sentence":"Fraud detection: 0.1% fraud cases; SMOTE oversamples fraud to balance.","difficulty":"Intermediate","day":"5"},{"word":"SMOTE","article":"","word_type":"Data Prep","definition_de":"Synthetic Minority Oversampling Technique — generates synthetic minority class samples.","definition_en":"Creating convincing fake examples of the rare class to balance the dataset.","synonyms":"Imbalanced Classes, Oversampling","example_sentence":"Generating synthetic fraud transactions to train a better fraud detector.","difficulty":"Intermediate","day":"5"},{"word":"Feature Importance","article":"","word_type":"Interpretability","definition_de":"Scores indicating how much each feature contributes to a model's predictions.","definition_en":"A scoreboard showing which ingredients matter most in a recipe.","synonyms":"SHAP, Decision Tree, XGBoost","example_sentence":"Random Forest feature importance ranks 'income' as the top predictor of loan default.","difficulty":"Intermediate","day":"5"},{"word":"SHAP Values","article":"","word_type":"Interpretability","definition_de":"Game-theory-based method assigning each feature a contribution to a specific prediction.","definition_en":"Fairly splitting the credit (or blame) for an outcome among all contributing factors.","synonyms":"Feature Importance, XAI, Interpretability","example_sentence":"SHAP explains why a loan was denied: income −0.3, debt +0.5, age −0.1.","difficulty":"Advanced","day":"5"},{"word":"Cross-Entropy Loss","article":"","word_type":"Loss Function","definition_de":"Measures the difference between predicted probability distribution and true labels.","definition_en":"Penalising a confident wrong answer much more than an uncertain wrong answer.","synonyms":"Softmax, Classification, Loss Function","example_sentence":"Training a softmax classifier on CIFAR-10 image classes.","difficulty":"Intermediate","day":"5"},{"word":"Mean Squared Error (MSE)","article":"","word_type":"Loss Function","definition_de":"Average of squared differences between predictions and true values.","definition_en":"The average squared distance between your arrow throws and the bullseye.","synonyms":"Regression, RMSE, Loss Function","example_sentence":"MSE = 4.2 means predictions are on average ~2 units from true values.","difficulty":"Beginner","day":"5"},{"word":"Softmax","article":"","word_type":"Deep Learning","definition_de":"Converts a vector of raw scores into a probability distribution summing to 1.","definition_en":"Turning a set of scores into percentage bets adding up to 100%.","synonyms":"Cross-Entropy, Classification, Neural Network","example_sentence":"Last layer of a 10-class image classifier outputs 10 probabilities.","difficulty":"Intermediate","day":"5"},{"word":"Pooling (Max/Average)","article":"","word_type":"Deep Learning","definition_de":"Down-samples feature maps by taking the max or mean over a spatial region.","definition_en":"Summarising a paragraph by keeping only the most important sentence.","synonyms":"CNN, Feature Map, Spatial Reduction","example_sentence":"Max pooling after a conv layer reduces a 28×28 map to 14×14.","difficulty":"Intermediate","day":"6"},{"word":"Vanishing Gradient","article":"","word_type":"Deep Learning","definition_de":"Gradients shrink exponentially as they propagate backwards, stalling training.","definition_en":"A whisper game where the message gets quieter with each person.","synonyms":"LSTM, ReLU, Batch Normalisation","example_sentence":"Deep sigmoid networks fail to train because gradients reach layer 1 as ~0.","difficulty":"Advanced","day":"6"},{"word":"Autoencoder","article":"","word_type":"Deep Learning","definition_de":"Neural network trained to compress input into a latent code and reconstruct it.","definition_en":"Teaching a machine to summarise then re-expand a message with minimal loss.","synonyms":"Latent Space, VAE, Dimensionality Reduction","example_sentence":"Anomaly detection: inputs that reconstruct poorly are flagged as anomalies.","difficulty":"Advanced","day":"6"},{"word":"Generative Adversarial Network (GAN)","article":"","word_type":"Deep Learning","definition_de":"Two networks (generator vs discriminator) trained adversarially to produce realistic data.","definition_en":"A forger and a detective training each other — the forger gets better as the detective does.","synonyms":"Generator, Discriminator, Latent Space","example_sentence":"Generating photorealistic human faces with StyleGAN.","difficulty":"Advanced","day":"6"},{"word":"IBM Watson","article":"","word_type":"Tool","definition_de":"IBM's suite of AI services including NLP, vision, and AutoAI for enterprise applications.","definition_en":"A cloud-based AI toolkit you can plug into enterprise workflows.","synonyms":"AutoAI, NLP, Cloud AI","example_sentence":"Using Watson NLU to classify customer support tickets by sentiment and topic.","difficulty":"Intermediate","day":"6"},{"word":"AutoML","article":"","word_type":"Tool","definition_de":"Automated machine learning pipelines that handle feature engineering, model selection, and tuning.","definition_en":"A robot that does the ML engineer's repetitive work automatically.","synonyms":"Hyperparameter Tuning, Pipeline, IBM Watson","example_sentence":"IBM AutoAI selecting and tuning the best model from 50 candidates in 10 min.","difficulty":"Intermediate","day":"6"},{"word":"Pipeline","article":"","word_type":"Engineering","definition_de":"A chain of data-processing and modelling steps executed in sequence as one object.","definition_en":"An assembly line where raw material enters and finished product exits.","synonyms":"Scikit-learn, ETL, Feature Engineering","example_sentence":"sklearn Pipeline: Imputer → Scaler → PCA → SVM trained and predicted in one call.","difficulty":"Intermediate","day":"6"},{"word":"Data Leakage","article":"","word_type":"Data Issue","definition_de":"When information from outside the training set accidentally influences the model.","definition_en":"Accidentally showing the answer key to students before the exam.","synonyms":"Train/Test Split, Overfitting, Feature Engineering","example_sentence":"Including 'future' columns (post-event data) in a churn prediction model.","difficulty":"Intermediate","day":"6"},{"word":"Holdout Set","article":"","word_type":"Model Evaluation","definition_de":"A final test set never seen during development, used only for final model evaluation.","definition_en":"The sealed exam paper that nobody opens until the very end.","synonyms":"Train/Test Split, Cross-Validation","example_sentence":"Final model tested on 10% holdout after all tuning — accuracy 92.3%.","difficulty":"Beginner","day":"6"},{"word":"Learning Curve","article":"","word_type":"Model Evaluation","definition_de":"Plot of training and validation performance vs training set size.","definition_en":"Watching how a student improves as they study more examples.","synonyms":"Overfitting, Bias-Variance, Cross-Validation","example_sentence":"Learning curve shows model still improving at 100k samples — collect more data.","difficulty":"Intermediate","day":"6"},{"word":"Q-Learning","article":"","word_type":"Reinforcement Learning","definition_de":"Model-free RL algorithm learning the value of state-action pairs via the Bellman equation.","definition_en":"A strategy guide that rates every possible move in every game situation.","synonyms":"Reinforcement Learning, Policy, Bellman","example_sentence":"Training a robot arm to pick objects by rewarding successful grasps.","difficulty":"Advanced","day":"6"},{"word":"Policy","article":"","word_type":"Reinforcement Learning","definition_de":"A mapping from states to actions that defines the agent's behaviour.","definition_en":"A rulebook the agent follows: 'in this situation, do this action'.","synonyms":"Q-Learning, Reward, Agent, Value Function","example_sentence":"Chess engine policy: given board position, output best move probabilities.","difficulty":"Advanced","day":"6"},{"word":"Monte Carlo Methods","article":"","word_type":"Statistics","definition_de":"Techniques using repeated random sampling to estimate numerical results.","definition_en":"Estimating π by throwing darts at a square and counting those in a circle.","synonyms":"Reinforcement Learning, Simulation, Sampling","example_sentence":"Estimating the expected reward of a policy by running thousands of game simulations.","difficulty":"Advanced","day":"6"},{"word":"Curse of Dimensionality","article":"","word_type":"Data Concept","definition_de":"As dimensions grow, data becomes sparse and distance metrics lose meaning.","definition_en":"In a huge empty stadium, finding the nearest person becomes very hard.","synonyms":"PCA, Dimensionality Reduction, Distance Metric","example_sentence":"KNN fails at 1000 features because all points become equidistant.","difficulty":"Intermediate","day":"6"},{"word":"Euclidean Distance","article":"","word_type":"Math","definition_de":"Straight-line distance between two points in n-dimensional space.","definition_en":"The length of a ruler connecting two dots on a map.","synonyms":"KNN, Distance Metric, Cosine Similarity","example_sentence":"KNN uses Euclidean distance to find the 5 nearest training examples.","difficulty":"Beginner","day":"6"},{"word":"Cosine Similarity","article":"","word_type":"Math","definition_de":"Measures the cosine of the angle between two vectors; independent of magnitude.","definition_en":"How closely two arrows point in the same direction, ignoring their length.","synonyms":"Embeddings, KNN, Recommender","example_sentence":"Comparing document embeddings: score 0.95 means nearly identical meaning.","difficulty":"Intermediate","day":"7"},{"word":"Entropy","article":"","word_type":"Information Theory","definition_de":"Measures uncertainty or impurity in a set of labels; used in decision tree splits.","definition_en":"How mixed up a jar of sweets is — high entropy means many different colours.","synonyms":"Gini Impurity, Decision Tree, Information Gain","example_sentence":"Decision tree chooses the split that reduces entropy the most (information gain).","difficulty":"Intermediate","day":"7"},{"word":"Information Gain","article":"","word_type":"Decision Tree","definition_de":"Reduction in entropy after a dataset is split on a feature.","definition_en":"The improvement in how well-sorted a pile of files is after organising by one category.","synonyms":"Entropy, Decision Tree, Gini Impurity","example_sentence":"Splitting on 'income > 50k' reduces entropy by 0.4 bits → chosen as root split.","difficulty":"Intermediate","day":"7"},{"word":"Naive Bayes","article":"","word_type":"Algorithm","definition_de":"Probabilistic classifier assuming feature independence and applying Bayes' theorem.","definition_en":"Treating each word in an email as independent evidence for spam classification.","synonyms":"Bayes Theorem, Classification, NLP","example_sentence":"Fast text classifier achieving 90%+ accuracy on news category data.","difficulty":"Beginner","day":"7"},{"word":"Latent Space","article":"","word_type":"Deep Learning","definition_de":"A compressed representation space where an encoder maps high-dimensional inputs.","definition_en":"The filing cabinet where the autoencoder stores the compressed essence of data.","synonyms":"Autoencoder, GAN, Embeddings","example_sentence":"VAE latent space interpolating between two faces generates smooth morphing.","difficulty":"Advanced","day":"7"},{"word":"Hyperparameter","article":"","word_type":"Model Training","definition_de":"Configuration settings external to the model, set before training (e.g., learning rate, depth).","definition_en":"The recipe settings you choose before you start baking.","synonyms":"Grid Search, Tuning, Cross-Validation","example_sentence":"Number of trees in Random Forest is a hyperparameter; leaf node values are parameters.","difficulty":"Beginner","day":"7"},{"word":"Grid Search","article":"","word_type":"Optimisation","definition_de":"Exhaustive search over a predefined hyperparameter grid using cross-validation.","definition_en":"Trying every combination of oven settings to find the perfect bake.","synonyms":"Hyperparameter Tuning, Random Search, CV","example_sentence":"Grid searching C=[0.1,1,10] and gamma=[0.001,0.01] for SVM: 6 combinations.","difficulty":"Intermediate","day":"7"},{"word":"Random Search","article":"","word_type":"Optimisation","definition_de":"Randomly samples hyperparameter combinations — often more efficient than grid search.","definition_en":"Throwing darts randomly at the parameter space instead of checking every point.","synonyms":"Grid Search, Hyperparameter, Bayesian Opt","example_sentence":"Random search over 50 combinations finds near-optimal LR and dropout faster.","difficulty":"Intermediate","day":"7"},{"word":"SciPy","article":"","word_type":"Tool","definition_de":"Python library for scientific computing: integration, optimisation, linear algebra, stats.","definition_en":"A scientific calculator for Python, covering everything beyond basic NumPy.","synonyms":"NumPy, Scikit-learn, Statistics","example_sentence":"scipy.stats.ttest_ind testing whether two customer groups have different mean spend.","difficulty":"Beginner","day":"7"},{"word":"PyTorch","article":"","word_type":"Tool","definition_de":"Facebook's deep learning framework with dynamic computation graphs; preferred for research.","definition_en":"A flexible Lego set for building neural networks where you can change the shape mid-build.","synonyms":"TensorFlow, Keras, Autograd","example_sentence":"Training a custom transformer model for text generation research.","difficulty":"Intermediate","day":"7"}];
+
+const TL = {noun:'Nomen', verb:'Verb', adjective:'Adjektiv', other:'Andere'};
+let day = 1, activeFilter = 'all', active = null;
+let status = {}, notes = {};
+// sessionColors: colors visible in current view - resets when slider moves
+let sessionColors = {};
+let autoPopup = false;
+const MAX_DAY = 7;
+
+function lsGet(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch(e) { return null; } }
+function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} }
+
+function init() {
+  const s = lsGet('mlberg_status'); if (s) status = s;
+  const n = lsGet('mlberg_notes'); if (n) notes = n;
+}
+
+function wkey(w) { return w.day + '_' + w.word; }
+
+function wordsForDay(d) {
+  let ws = VOCAB_DATA.filter(w => parseInt(w.day) === d);
+  if (activeFilter !== 'all') ws = ws.filter(w => w.word_type === activeFilter);
+  return ws;
+}
+
+// When filter is active: get all matching words chunked into groups of 30
+function getFilteredGroups() {
+  const all = VOCAB_DATA.filter(w => w.word_type === activeFilter);
+  const groups = [];
+  for (let i = 0; i < all.length; i += 30) {
+    groups.push(all.slice(i, i + 30));
+  }
+  return groups;
+}
+
+function updateProgress() {
+  const shown = VOCAB_DATA.filter(w => parseInt(w.day) <= day);
+  const known = shown.filter(w => status[wkey(w)] === 'known').length;
+  const pct = shown.length ? (known / shown.length * 100) : 0;
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-txt').textContent = known + ' / ' + shown.length + ' bekannt';
+  const totalKnown = VOCAB_DATA.filter(w => status[wkey(w)] === 'known').length;
+  document.getElementById('stats-top').textContent = VOCAB_DATA.length + ' Worter / ' + totalKnown + ' bekannt';
+}
+
+function render() {
+  const wrap = document.getElementById('cols-wrap');
+  wrap.innerHTML = '';
+
+  // Hide/show day nav based on filter
+  const navWrap = document.getElementById('nav-wrap');
+  if (navWrap) navWrap.style.display = activeFilter === 'all' ? '' : 'none';
+
+  if (activeFilter !== 'all') {
+    // Filtered mode: all matching words packed into groups of 30, no day separation
+    const groups = getFilteredGroups();
+    groups.forEach((ws, gi) => {
+      const col = document.createElement('div');
+      col.className = 'day-col';
+      const header = document.createElement('div');
+      header.className = 'col-header';
+      header.innerHTML = '<span class="col-title">Gruppe ' + (gi + 1) + '</span><span class="col-sub">&nbsp;</span>';
+      col.appendChild(header);
+      const list = document.createElement('div');
+      list.className = 'word-list';
+      ws.forEach(w => {
+        const k = wkey(w);
+        const st = sessionColors[k];
+        const isAct = active && wkey(active) === k;
+        let cls = 'word-item';
+        if (st === 'known') cls += ' known';
+        else if (st === 'unknown') cls += ' unknown';
+        if (isAct) cls += ' active-word';
+        const div = document.createElement('div');
+        div.className = cls;
+        div.textContent = w.word;
+        div.addEventListener('click', () => openModal(w));
+        list.appendChild(div);
+      });
+      col.appendChild(list);
+      wrap.appendChild(col);
+    });
+  } else {
+    // Normal mode: show days 1..day
+    for (let d = 1; d <= day; d++) {
+      const ws = getWordsForDayOrdered(d);
+      const col = document.createElement('div');
+      col.className = 'day-col';
+      const header = document.createElement('div');
+      header.className = 'col-header';
+      const dayWs = VOCAB_DATA.filter(w => parseInt(w.day) === d);
+      const knownCount = dayWs.filter(w => sessionColors[wkey(w)] === 'known').length;
+      const pct = dayWs.length ? Math.round(knownCount / dayWs.length * 100) : 0;
+      header.innerHTML = '<span class="col-title">Gruppe ' + d + '</span><span class="col-sub">Tag ' + d + '</span><div class="col-prog-wrap"><div class="col-prog-fill" style="width:' + pct + '%"></div></div><div class="col-prog-label">' + knownCount + '/' + dayWs.length + '</div>';
+      col.appendChild(header);
+      const list = document.createElement('div');
+      list.className = 'word-list';
+      ws.forEach(w => {
+        const k = wkey(w);
+        const st = sessionColors[k];
+        const isAct = active && wkey(active) === k;
+        let cls = 'word-item';
+        if (st === 'known') cls += ' known';
+        else if (st === 'unknown') cls += ' unknown';
+        if (isAct) cls += ' active-word';
+        const div = document.createElement('div');
+        div.className = cls;
+        div.textContent = w.word;
+        div.addEventListener('click', () => openModal(w));
+        list.appendChild(div);
+      });
+      col.appendChild(list);
+      wrap.appendChild(col);
+    }
+  }
+  updateProgress();
+}
+function openModal(w) {
+  active = w;
+  render();
+  const k = wkey(w);
+  const syns = w.synonyms ? w.synonyms.split(',').map(s => s.trim()).filter(Boolean) : [];
+  let exHl = w.example_sentence;
+  try {
+    const re = new RegExp('(' + w.word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'i');
+    exHl = w.example_sentence.replace(re, '<u>$1</u>');
+  } catch(e) {}
+
+  const body = document.getElementById('modal-body');
+  body.innerHTML = '';
+
+  const headerDiv = document.createElement('div');
+  headerDiv.className = 'mword-row';
+  if (w.article) {
+    const art = document.createElement('span');
+    art.className = 'marticle';
+    art.textContent = w.article;
+    headerDiv.appendChild(art);
+  }
+  const wordSpan = document.createElement('span');
+  wordSpan.className = 'mword';
+  wordSpan.textContent = w.word;
+  headerDiv.appendChild(wordSpan);
+  const audioBtn = document.createElement('button');
+  audioBtn.className = 'maudio';
+  audioBtn.title = 'Aussprache';
+  audioBtn.textContent = String.fromCodePoint(0x1F50A);
+  audioBtn.addEventListener('click', () => speak(w.word));
+  headerDiv.appendChild(audioBtn);
+  body.appendChild(headerDiv);
+
+  const typeDiv = document.createElement('div');
+  typeDiv.className = 'mtype';
+  typeDiv.textContent = (TL[w.word_type] || w.word_type) + ':';
+  body.appendChild(typeDiv);
+
+  const defDe = document.createElement('div');
+  defDe.className = 'mdef-de';
+  defDe.textContent = w.definition_de;
+  body.appendChild(defDe);
+
+  const defEn = document.createElement('div');
+  defEn.className = 'mdef-en';
+  defEn.textContent = w.definition_en;
+  body.appendChild(defEn);
+
+  const ex = document.createElement('p');
+  ex.className = 'mexample';
+  ex.innerHTML = exHl;
+  body.appendChild(ex);
+
+  if (syns.length) {
+    const synLabel = document.createElement('div');
+    synLabel.className = 'msyn-label';
+    synLabel.textContent = 'Synonyme:';
+    body.appendChild(synLabel);
+    syns.forEach(s => {
+      const sd = document.createElement('div');
+      sd.className = 'msyn';
+      sd.textContent = s;
+      body.appendChild(sd);
+    });
+  }
+
+  const ta = document.createElement('textarea');
+  ta.className = 'mnotes';
+  ta.placeholder = 'Notizen hier schreiben...';
+  ta.value = notes[k] || '';
+  ta.addEventListener('input', () => { notes[k] = ta.value; lsSet('mlberg_notes', notes); });
+  body.appendChild(ta);
+
+  const hint = document.createElement('p');
+  hint.className = 'mnotes-hint';
+  hint.textContent = 'Notizen werden nur auf diesem Gerat gespeichert.';
+  body.appendChild(hint);
+
+  const actions = document.createElement('div');
+  actions.className = 'mactions';
+  const btnK = document.createElement('button');
+  btnK.className = 'btn-k';
+  btnK.textContent = String.fromCharCode(10003) + ' Bekannt (G)';
+  btnK.addEventListener('click', () => markWord('known'));
+  const btnU = document.createElement('button');
+  btnU.className = 'btn-u';
+  btnU.textContent = String.fromCharCode(10007) + ' Nicht bekannt (R)';
+  btnU.addEventListener('click', () => markWord('unknown'));
+  actions.appendChild(btnK);
+  actions.appendChild(btnU);
+  body.appendChild(actions);
+
+  document.getElementById('overlay').style.display = 'flex';
+}
+
+function closeModal() {
+  document.getElementById('overlay').style.display = 'none';
+  render();
+}
+
+function overlayClick(e) { if (e.target === document.getElementById('overlay')) closeModal(); }
+
+function markWord(s) {
+  if (!active) return;
+  const k = wkey(active);
+  // save to persistent status
+  status[k] = s;
+  lsSet('mlberg_status', status);
+  // save to session colors for visual display
+  sessionColors[k] = s;
+  // find next word respecting shuffle — search all visible cols as flat list
+  const _allCols = activeFilter !== 'all'
+    ? getFilteredGroups()
+    : getAllVisibleWords();
+  const _flat = _allCols.flat();
+  const idx = _flat.findIndex(w => wkey(w) === k);
+  const next = _flat[idx + 1] || null;
+  // close modal; if autoPopup is on, open next popup; else just highlight next word
+  document.getElementById('overlay').style.display = 'none';
+  if (next) {
+    active = next;
+    if (autoPopup) {
+      render();
+      openModal(next);
+      return;
+    }
+  } else {
+    active = null;
+  }
+  render();
+}
+
+function speak(word) {
+  if ('speechSynthesis' in window) {
+    const u = new SpeechSynthesisUtterance(word);
+    u.lang = 'de-DE'; u.rate = 0.85;
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+  }
+}
+
+// shuffleData holds the current word order override per day (or null = original)
+let shuffleData = {}; // {day: [words]} for normal mode, or {filtered: [words]} for filter mode
+
+function shuffleEverything() {
+  // shuffle all words across all days combined, then redistribute into same-size groups
+  const allWords = VOCAB_DATA.filter(w => parseInt(w.day) <= day);
+  for (let i = allWords.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [allWords[i], allWords[j]] = [allWords[j], allWords[i]];
+  }
+  // store as day groups keeping same sizes
+  const daySizes = {};
+  for (let d = 1; d <= day; d++) {
+    daySizes[d] = VOCAB_DATA.filter(w => parseInt(w.day) === d).length;
+  }
+  shuffleData = {};
+  let idx = 0;
+  for (let d = 1; d <= day; d++) {
+    shuffleData[d] = allWords.slice(idx, idx + daySizes[d]);
+    idx += daySizes[d];
+  }
+  render();
+}
+
+function shuffleWithinGroups() {
+  shuffleData = {};
+  for (let d = 1; d <= day; d++) {
+    const ws = VOCAB_DATA.filter(w => parseInt(w.day) === d).slice();
+    for (let i = ws.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [ws[i], ws[j]] = [ws[j], ws[i]];
+    }
+    shuffleData[d] = ws;
+  }
+  render();
+}
+
+function sortByColor() {
+  shuffleData = {};
+  for (let d = 1; d <= day; d++) {
+    const ws = VOCAB_DATA.filter(w => parseInt(w.day) === d).slice();
+    ws.sort((a, b) => {
+      const order = {known: 0, unknown: 1, undefined: 2};
+      return (order[sessionColors[wkey(a)]] ?? 2) - (order[sessionColors[wkey(b)]] ?? 2);
+    });
+    shuffleData[d] = ws;
+  }
+  render();
+}
+
+function getWordsForDayOrdered(d) {
+  if (shuffleData[d]) return shuffleData[d].filter(w => activeFilter === 'all' || w.word_type === activeFilter);
+  return wordsForDay(d);
+}
+
+function setFilter(f) {
+  activeFilter = f;
+  shuffleData = {}; // reset shuffle on filter change
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('on', b.dataset.type === f));
+  // show/hide shuffle actions only for Alle
+  const actions = document.getElementById('alle-actions');
+  if (actions) actions.style.display = f === 'all' ? 'flex' : 'none';
+  render();
+}
+
+
+
+function toggleAutoPopup(val) {
+  autoPopup = val;
+  document.getElementById('toggle-label').textContent = 'Auto-Popup: ' + (val ? 'An' : 'Aus');
+}
+
+function showReset() { document.getElementById('confirm-overlay').style.display = 'flex'; }
+function hideReset() { document.getElementById('confirm-overlay').style.display = 'none'; }
+function doReset() {
+  status = {}; notes = {}; sessionColors = {};
+  lsSet('mlberg_status', status); lsSet('mlberg_notes', notes);
+  hideReset(); active = null; render();
+}
+
+document.getElementById('day-slider').addEventListener('input', function() {
+  const newDay = parseInt(this.value);
+  const goingForward = newDay > day;
+  day = newDay;
+  document.getElementById('day-title').textContent = 'Group ' + day + ' of ' + MAX_DAY;
+  active = null;
+  document.getElementById('overlay').style.display = 'none';
+  if (goingForward) {
+    // moving forward: reset session colors so new day starts blank
+    sessionColors = {};
+  } else {
+    // moving backward: restore colors from persistent status
+    sessionColors = Object.assign({}, status);
+  }
+  render();
+  // scroll to show latest column
+  const scEl = document.getElementById('cols-scroll');
+  if (goingForward) scEl.scrollLeft = scEl.scrollWidth;
+});
+
+// WASD: navigate words across all visible columns
+// W = up, S = down within column, A = prev column, D = next column
+// Arrow Left/Right = change day
+// F = toggle popup, G = known, R = unknown
+
+function getAllVisibleWords() {
+  // returns array of arrays (one per col), respecting shuffle and filter
+  let all = [];
+  for (let d = 1; d <= day; d++) {
+    all.push(getWordsForDayOrdered(d));
+  }
+  return all;
+}
+
+function navigateWASD(dir) {
+  let cols;
+  if (activeFilter !== 'all') {
+    cols = getFilteredGroups();
+  } else {
+    cols = getAllVisibleWords();
+  }
+  if (!cols.length) return;
+
+  // find current position
+  let colIdx = -1, rowIdx = -1;
+  if (active) {
+    if (activeFilter !== 'all') {
+      // search across all filter groups
+      for (let ci = 0; ci < cols.length; ci++) {
+        const ri = cols[ci].findIndex(w => wkey(w) === wkey(active));
+        if (ri !== -1) { colIdx = ci; rowIdx = ri; break; }
+      }
+    } else {
+      // search all cols (shuffle may have moved words between cols)
+      for (let ci = 0; ci < cols.length; ci++) {
+        const ri = cols[ci].findIndex(w => wkey(w) === wkey(active));
+        if (ri !== -1) { colIdx = ci; rowIdx = ri; break; }
+      }
+    }
+  }
+
+  if (colIdx === -1) {
+    // nothing selected — start at last col, first word
+    colIdx = cols.length - 1;
+    rowIdx = 0;
+  } else {
+    if (dir === 'up') {
+      rowIdx = rowIdx - 1;
+      if (rowIdx < 0) rowIdx = 0;
+    } else if (dir === 'down') {
+      const colLen = cols[colIdx] ? cols[colIdx].length : 0;
+      rowIdx = rowIdx + 1;
+      if (rowIdx >= colLen) rowIdx = colLen - 1;
+    } else if (dir === 'left') {
+      colIdx = Math.max(0, colIdx - 1);
+      const colLen = cols[colIdx] ? cols[colIdx].length : 0;
+      rowIdx = Math.min(rowIdx, colLen - 1);
+    } else if (dir === 'right') {
+      colIdx = Math.min(cols.length - 1, colIdx + 1);
+      const colLen = cols[colIdx] ? cols[colIdx].length : 0;
+      rowIdx = Math.min(rowIdx, colLen - 1);
+    }
+  }
+
+  const targetCol = cols[colIdx];
+  if (targetCol && targetCol[rowIdx]) {
+    active = targetCol[rowIdx];
+    render();
+    const el = document.querySelector('.active-word');
+    if (el) el.scrollIntoView({block: 'nearest', inline: 'nearest'});
+  }
+}
+
+document.addEventListener('keydown', e => {
+  const tag = document.activeElement.tagName;
+  if (tag === 'TEXTAREA' || tag === 'INPUT') return;
+
+  // WASD: navigate words
+  if (e.key === 'w' || e.key === 'W') { e.preventDefault(); navigateWASD('up'); return; }
+  if (e.key === 's' || e.key === 'S') { e.preventDefault(); navigateWASD('down'); return; }
+  if (e.key === 'a' || e.key === 'A') { e.preventDefault(); navigateWASD('left'); return; }
+  if (e.key === 'd' || e.key === 'D') { e.preventDefault(); navigateWASD('right'); return; }
+
+  // Arrow Left/Right: change day
+  if (e.key === 'ArrowLeft') {
+    e.preventDefault();
+    if (day <= 1) return;
+    day = day - 1;
+    document.getElementById('day-slider').value = day;
+    document.getElementById('day-title').textContent = 'Group ' + day + ' of ' + MAX_DAY;
+    active = null;
+    document.getElementById('overlay').style.display = 'none';
+    sessionColors = Object.assign({}, status);
+    render();
+    return;
+  }
+  if (e.key === 'ArrowRight') {
+    e.preventDefault();
+    if (day >= MAX_DAY) return;
+    day = day + 1;
+    document.getElementById('day-slider').value = day;
+    document.getElementById('day-title').textContent = 'Group ' + day + ' of ' + MAX_DAY;
+    active = null;
+    document.getElementById('overlay').style.display = 'none';
+    sessionColors = {};
+    render();
+    // scroll to end to show new day
+    const sc = document.getElementById('cols-scroll');
+    sc.scrollLeft = sc.scrollWidth;
+    return;
+  }
+
+  // F: toggle popup for active word
+  if (e.key === 'f' || e.key === 'F') {
+    if (document.getElementById('overlay').style.display === 'flex') {
+      closeModal();
+    } else if (active) {
+      openModal(active);
+    }
+    return;
+  }
+
+  // G / R: mark known / unknown
+  // Q: speak active word
+  if (e.key === 'q' || e.key === 'Q') { if (active) speak(active.word); return; }
+
+  if (e.key === 'g' || e.key === 'G') { if (active) markWord('known'); return; }
+  if (e.key === 'r' || e.key === 'R') { if (active) markWord('unknown'); return; }
+  if (e.key === 'Escape') { closeModal(); return; }
+});
+
+init();
+render();
+
+// fade in on load
+window.addEventListener('load', () => {
+  document.body.style.opacity = '1';
+});
+
+function goBack(e) {
+  e.preventDefault();
+  document.body.style.opacity = '0';
+  setTimeout(() => { window.location.href = 'index.html'; }, 360);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Google Data Analytics | VokabelBerg</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f7f7f2;color:#1a1a1a;min-height:100vh;opacity:0;transition:opacity 0.35s ease}
+.back-btn{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:#888;text-decoration:none;padding:4px 8px;border-radius:6px;transition:color 0.15s}
+.back-btn:hover{color:#F59E0B}
+.topbar{background:#fff;border-bottom:1px solid #e8e8e2;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200}
+.logo{font-size:17px;font-weight:700}.logo span{color:#F59E0B}
+.badge{display:inline-block;font-size:11px;font-weight:600;padding:2px 7px;background:#FFFBEB;color:#B45309;border-radius:10px;margin-left:6px;vertical-align:middle}
+.topbar-right{display:flex;align-items:center;gap:12px}
+.stats-top{font-size:12px;color:#999}
+.btn-reset{padding:5px 12px;font-size:12px;border:1px solid #e0e0d8;border-radius:7px;background:#fff;color:#888;cursor:pointer}
+.btn-reset:hover{border-color:#D85A30;color:#D85A30;background:#fff6f4}
+.nav-wrap{background:#fff;border-bottom:1px solid #e8e8e2;padding:12px 20px}
+.day-title{font-size:13px;font-weight:600;color:#333;text-align:center;margin-bottom:8px}
+.slider-row{display:flex;align-items:center;gap:10px;max-width:640px;margin:0 auto}
+.day-slider{flex:1;accent-color:#F59E0B;cursor:pointer}
+.slider-lbl{font-size:11px;color:#aaa;min-width:28px;text-align:center}
+.prog-row{display:flex;align-items:center;gap:10px;max-width:640px;margin:8px auto 0}
+.prog-bar{flex:1;height:4px;background:#eee;border-radius:2px;overflow:hidden}
+.prog-fill{height:100%;background:#F59E0B;border-radius:2px;transition:width .3s}
+.prog-txt{font-size:11px;color:#aaa;min-width:100px;text-align:right}
+.filter-bar{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:8px 16px;background:#fff;border-bottom:1px solid #e8e8e2}
+.filter-btn{padding:4px 11px;font-size:12px;border:1px solid #e0e0d8;border-radius:20px;background:#fff;color:#777;cursor:pointer}
+.filter-btn:hover{border-color:#F59E0B;color:#F59E0B}
+.filter-btn.on{background:#FFFBEB;color:#B45309;border-color:#FCD34D;font-weight:500}
+.cols-scroll{padding:0 24px 24px}
+.cols-wrap{display:grid;grid-template-columns:repeat(6,1fr);border-top:1px solid #e8e8e2;border-left:1px solid #e8e8e2;max-width:1200px;margin:0 auto}
+.day-col{border-right:1px solid #e8e8e2;border-bottom:1px solid #e8e8e2;background:#fff;min-width:0}
+.day-col:last-child{}
+.col-header{padding:12px 10px 8px;border-bottom:1px solid #f0f0ea;text-align:center;position:sticky;top:0;background:#fff;z-index:10}
+.col-title{font-size:13px;font-weight:700;color:#1a1a1a;display:block}
+.col-sub{font-size:11px;color:#F59E0B;display:block;margin-top:1px}
+.col-prog-wrap{height:3px;background:#eee;border-radius:2px;margin:6px 10px 0;overflow:hidden}
+.col-prog-fill{height:100%;background:#F59E0B;border-radius:2px;transition:width .3s}
+.col-prog-label{font-size:10px;color:#bbb;text-align:center;margin-top:3px}
+.word-list{padding:6px 4px 12px}
+.word-item{padding:8px 14px;font-size:14px;cursor:pointer;border-radius:6px;margin:2px 4px;color:#222;line-height:1.4;user-select:none;transition:background .1s}
+.word-item:hover{background:#fffbeb}
+.word-item.known{background:#FFFBEB;color:#B45309}
+.word-item.unknown{background:#FEF0EC;color:#993C1D}
+.word-item.active-word{outline:1.5px solid #F59E0B;outline-offset:-1px;background:#fffbeb}
+.shortcuts{text-align:center;font-size:11px;color:#ccc;padding:6px 16px 12px}
+kbd{display:inline-block;font-size:10px;padding:1px 5px;border:1px solid #ddd;border-radius:3px;color:#bbb;margin:0 1px;font-family:monospace}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:1000;padding:16px}
+.modal{background:#fff;border-radius:16px;padding:24px 26px;width:100%;max-width:460px;max-height:88vh;overflow-y:auto;position:relative;box-shadow:0 12px 48px rgba(0,0,0,.18)}
+.modal-close{position:absolute;top:14px;right:14px;background:none;border:none;font-size:20px;cursor:pointer;color:#aaa;padding:2px 6px;border-radius:4px}
+.modal-close:hover{background:#f5f5f0;color:#555}
+.mword-row{display:flex;align-items:center;gap:8px;margin-bottom:3px;flex-wrap:wrap}
+.mword{font-size:21px;font-weight:700;color:#1a1a1a}
+.marticle{font-size:21px;font-weight:700;color:#F59E0B}
+.maudio{background:none;border:none;cursor:pointer;font-size:17px;padding:0;line-height:1;color:#E09B2A}
+.mtype{font-size:13px;color:#999;margin-bottom:10px;font-style:italic}
+.mdef-de{font-size:14px;color:#222;margin-bottom:3px;display:flex;align-items:flex-start;gap:7px;line-height:1.5}
+.mdef-de::before,.mdef-en::before,.msyn::before{content:'·';color:#ccc;flex-shrink:0;margin-top:2px}
+.mdef-en{font-size:14px;color:#666;display:flex;align-items:flex-start;gap:7px;line-height:1.5}
+.mexample{font-size:13px;font-style:italic;color:#888;margin:10px 0 0;line-height:1.6}
+.mexample u{text-decoration:underline;color:#444}
+.msyn-label{font-size:13px;font-weight:600;color:#7B5EA7;margin:14px 0 5px}
+.msyn{font-size:13px;color:#777;display:flex;align-items:center;gap:7px;margin-bottom:3px}
+.msyn::before{content:'·';color:#ccc}
+.mnotes{width:100%;margin-top:14px;padding:10px 12px;font-size:13px;border:1px solid #e5e5de;border-radius:8px;background:#fafaf8;color:#222;resize:vertical;min-height:76px;font-family:inherit;line-height:1.5}
+.mnotes:focus{outline:none;border-color:#F59E0B}
+.mnotes-hint{font-size:11px;color:#D85A30;margin-top:4px}
+.mactions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.btn-k{padding:9px 20px;font-size:13px;font-weight:500;border:none;border-radius:9px;background:#F59E0B;color:#fff;cursor:pointer}
+.btn-k:hover{background:#B45309}
+.btn-u{padding:9px 20px;font-size:13px;font-weight:500;border:none;border-radius:9px;background:#D85A30;color:#fff;cursor:pointer}
+.btn-u:hover{background:#993C1D}
+.confirm-overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:2000;padding:16px}
+.confirm-box{background:#fff;border-radius:14px;padding:24px;max-width:340px;width:100%;text-align:center;box-shadow:0 8px 32px rgba(0,0,0,.15)}
+.confirm-box h3{font-size:16px;margin-bottom:8px}
+.confirm-box p{font-size:13px;color:#888;margin-bottom:18px;line-height:1.5}
+.confirm-btns{display:flex;gap:8px;justify-content:center}
+.cbtn-cancel{padding:8px 20px;font-size:13px;border:1px solid #e0e0d8;border-radius:8px;background:#fff;color:#666;cursor:pointer}
+.cbtn-confirm{padding:8px 20px;font-size:13px;border:none;border-radius:8px;background:#D85A30;color:#fff;cursor:pointer;font-weight:500}
+.filter-actions{display:flex;align-items:center;gap:6px;margin-left:8px;padding-left:10px;border-left:1px solid #e0e0d8}
+.action-btn{padding:4px 11px;font-size:12px;border:1px solid #e0e0d8;border-radius:20px;background:#fff;color:#777;cursor:pointer;white-space:nowrap}
+.action-btn:hover{border-color:#F59E0B;color:#F59E0B;background:#fffbeb}
+.auto-toggle{display:flex;align-items:center;gap:8px;font-size:12px;color:#888;cursor:pointer;user-select:none}
+.auto-toggle input[type=checkbox]{display:none}
+.toggle-track{width:36px;height:20px;background:#ddd;border-radius:10px;position:relative;transition:background .2s;flex-shrink:0}
+.toggle-track::after{content:'';position:absolute;width:16px;height:16px;background:#fff;border-radius:50%;top:2px;left:2px;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.auto-toggle input:checked + .toggle-track{background:#F59E0B}
+.auto-toggle input:checked + .toggle-track::after{left:18px}
+.auto-toggle{display:flex;align-items:center;gap:8px;font-size:12px;color:#888;cursor:pointer;user-select:none}
+.toggle-track{width:36px;height:20px;background:#ddd;border-radius:10px;position:relative;transition:background .2s;flex-shrink:0}
+.toggle-track.on{background:#F59E0B}
+.toggle-thumb{width:16px;height:16px;background:#fff;border-radius:50%;position:absolute;top:2px;left:2px;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.toggle-track.on .toggle-thumb{left:18px}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div style="display:flex;align-items:center;gap:10px">
+    <a class="back-btn" href="index.html" onclick="goBack(event)">&#8592; Zur&uuml;ck</a>
+    <div class="logo">DA<span>Berg</span> &#128202; <span class="badge">Google DA</span></div>
+  </div>
+  <div class="topbar-right">
+    <div class="stats-top" id="stats-top">100 Terms</div>
+  <label class="auto-toggle" title="Auto-Popup: naechstes Wort automatisch oeffnen">
+    <input type="checkbox" id="auto-popup-toggle" onchange="toggleAutoPopup(this.checked)">
+    <span class="toggle-track"></span>
+    <span id="toggle-label">Auto-Popup: Aus</span>
+  </label>
+  <button class="btn-reset" onclick="showReset()">&#8634; Fortschritt zuruecksetzen</button>
+  </div>
+</div>
+
+<div class="nav-wrap" id="nav-wrap">
+  <div class="day-title" id="day-title">Group 1 of 7</div>
+  <div class="slider-row">
+    <span class="slider-lbl">1</span>
+    <input type="range" min="1" max="7" value="1" id="day-slider" class="day-slider">
+    <span class="slider-lbl">7</span>
+  </div>
+  <div class="prog-row">
+    <div class="prog-bar"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+    <div class="prog-txt" id="prog-txt">0 bekannt</div>
+  </div>
+</div>
+
+<div class="filter-bar">
+  <button class="filter-btn on" data-type="all" onclick="setFilter('all')">All</button>
+  <button class="filter-btn" data-type="noun" onclick="setFilter('noun')">Category</button>
+  <button class="filter-btn" data-type="verb" onclick="setFilter('verb')">Algorithm</button>
+  <button class="filter-btn" data-type="adjective" onclick="setFilter('adjective')">Tool</button>
+  <button class="filter-btn" data-type="other" onclick="setFilter('other')">Other</button>
+  <div class="filter-actions" id="alle-actions">
+    <button class="action-btn" onclick="shuffleEverything()">⇄ Shuffle Everything</button>
+    <button class="action-btn" onclick="shuffleWithinGroups()">⇄ Shuffle Within Groups</button>
+    <button class="action-btn" onclick="sortByColor()">&#9632; Sort By Color</button>
+  </div>
+</div>
+
+<div class="cols-scroll" id="cols-scroll">
+  <div class="cols-wrap" id="cols-wrap"></div>
+</div>
+
+<div style="text-align:center;font-size:13px;color:#aaa;padding:8px 0 16px">Mit &#10084;&#65039; von Akash gemacht</div>
+<div class="shortcuts">
+  <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> navigate &nbsp;&middot;&nbsp; <kbd>&larr;</kbd><kbd>&rarr;</kbd> Tag &nbsp;&middot;&nbsp; <kbd>F</kbd> Popup &nbsp;&middot;&nbsp; <kbd>Q</kbd> sprechen &nbsp;&middot;&nbsp; <kbd>G</kbd> known &nbsp;&middot;&nbsp; <kbd>R</kbd> unknown
+</div>
+
+<div class="overlay" id="overlay" style="display:none" onclick="overlayClick(event)">
+  <div class="modal" id="modal">
+    <button class="modal-close" onclick="closeModal()">&#x2715;</button>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<div class="confirm-overlay" id="confirm-overlay" style="display:none">
+  <div class="confirm-box">
+    <h3>Fortschritt zuruecksetzen?</h3>
+    <p>Alle Markierungen und Notizen werden dauerhaft geloscht.</p>
+    <div class="confirm-btns">
+      <button class="cbtn-cancel" onclick="hideReset()">Abbrechen</button>
+      <button class="cbtn-confirm" onclick="doReset()">Ja, zuruecksetzen</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const VOCAB_DATA = [{"word":"Data Analytics","article":"","word_type":"Foundation","definition_de":"Examining datasets to draw conclusions and support decision-making.","definition_en":"Turning raw numbers into answers to business questions.","synonyms":"Data Science, BI, SQL","example_sentence":"A retailer analysing sales data to decide which products to restock.","difficulty":"Beginner","day":"1"},{"word":"SMART Questions","article":"","word_type":"Foundation","definition_de":"Specific, Measurable, Action-oriented, Relevant, Time-bound questions.","definition_en":"A checklist to make sure your question can actually be answered with data.","synonyms":"Problem Definition, Data Requirements","example_sentence":"'What % of customers churned in Q1 2024?' vs 'Why don't people like us?'","difficulty":"Beginner","day":"1"},{"word":"Data Cleaning","article":"","word_type":"Data Prep","definition_de":"Detecting and correcting inaccurate, incomplete, or irrelevant records.","definition_en":"Proofreading a document before you submit it.","synonyms":"Data Quality, ETL, Null Values","example_sentence":"Removing duplicate rows and fixing date formats in a customer CSV.","difficulty":"Beginner","day":"1"},{"word":"Data Integrity","article":"","word_type":"Foundation","definition_de":"Accuracy, consistency, and reliability of data throughout its lifecycle.","definition_en":"Making sure the ruler you're measuring with hasn't been bent.","synonyms":"Data Cleaning, Validation, Governance","example_sentence":"Ensuring a patient's blood pressure is linked to the correct patient ID.","difficulty":"Beginner","day":"1"},{"word":"SQL","article":"","word_type":"Tool","definition_de":"Structured Query Language for querying and manipulating relational databases.","definition_en":"The universal language for talking to databases.","synonyms":"Joins, Aggregations, Subqueries, BigQuery","example_sentence":"SELECT customer_id, SUM(amount) FROM orders GROUP BY customer_id.","difficulty":"Beginner","day":"1"},{"word":"Joins (SQL)","article":"","word_type":"SQL","definition_de":"Combining rows from two tables based on a related column.","definition_en":"Merging two lists by matching a shared ID.","synonyms":"INNER JOIN, LEFT JOIN, Foreign Key","example_sentence":"Joining orders to customers on customer_id to get names with orders.","difficulty":"Beginner","day":"1"},{"word":"Aggregation","article":"","word_type":"SQL / Stats","definition_de":"Summarising many rows into one value using SUM, COUNT, AVG etc.","definition_en":"Adding up all receipts to find your total monthly spend.","synonyms":"GROUP BY, Window Functions, Pivot","example_sentence":"SELECT region, AVG(sales) FROM data GROUP BY region.","difficulty":"Beginner","day":"1"},{"word":"Data Visualisation","article":"","word_type":"Communication","definition_de":"Representing data graphically to communicate patterns and insights.","definition_en":"Turning a spreadsheet into a picture that tells a story.","synonyms":"Tableau, Charts, Dashboard","example_sentence":"A line chart showing website traffic growth month-over-month.","difficulty":"Beginner","day":"1"},{"word":"Dashboard","article":"","word_type":"Communication","definition_de":"A visual display of key metrics updated in real time or on a schedule.","definition_en":"A car's instrument panel — speed, fuel, and engine status at a glance.","synonyms":"KPI, Data Viz, Tableau","example_sentence":"Executive dashboard showing daily revenue, churn rate, and NPS.","difficulty":"Beginner","day":"1"},{"word":"Tableau","article":"","word_type":"Tool","definition_de":"Drag-and-drop BI tool for building interactive visualisations and dashboards.","definition_en":"Excel charts on steroids with live database connections.","synonyms":"Dashboard, Data Viz, Looker","example_sentence":"Publishing a regional sales heatmap to Tableau Public for stakeholders.","difficulty":"Beginner","day":"1"},{"word":"Spreadsheets","article":"","word_type":"Tool","definition_de":"Grid-based tools for storing, organising, and analysing tabular data with formulas.","definition_en":"A digital table you can do maths in.","synonyms":"VLOOKUP, Pivot Table, Formula","example_sentence":"VLOOKUP to merge two sheets; PIVOT TABLE to summarise sales by category.","difficulty":"Beginner","day":"1"},{"word":"R Programming","article":"","word_type":"Tool","definition_de":"Statistical computing language for data analysis and visualisation.","definition_en":"A calculator built for statisticians that also draws graphs.","synonyms":"ggplot2, Tidyverse, Statistical Testing","example_sentence":"ggplot2 scatter plot of income vs life expectancy by country.","difficulty":"Intermediate","day":"1"},{"word":"Data Bias","article":"","word_type":"Ethics","definition_de":"Systematic error in collection or analysis that skews results unfairly.","definition_en":"A scale that always reads 2 kg too heavy gives biased weight measurements.","synonyms":"Sampling Bias, Confirmation Bias, Fairness","example_sentence":"Hiring algorithm trained on male engineers discriminates against women.","difficulty":"Beginner","day":"1"},{"word":"Data Privacy & Ethics","article":"","word_type":"Ethics","definition_de":"Principles governing responsible collection, storage, and use of personal data.","definition_en":"Respecting people's right to control their own information.","synonyms":"GDPR, Anonymisation, Data Governance","example_sentence":"Anonymising patient records before sharing with researchers under HIPAA.","difficulty":"Beginner","day":"1"},{"word":"Metadata","article":"","word_type":"Data Concept","definition_de":"Data that describes other data — structure, source, and context.","definition_en":"The label on a jar telling you what's inside, when it was made, and its weight.","synonyms":"Schema, Data Catalogue, Data Dictionary","example_sentence":"A file's metadata: author, creation date, size, last modified.","difficulty":"Beginner","day":"1"},{"word":"Data Types","article":"","word_type":"Data Concept","definition_de":"Categories: nominal, ordinal, interval, ratio; or string, int, float, date.","definition_en":"Knowing whether a number is a rank, a label, or a measurement.","synonyms":"Schema, Feature Engineering","example_sentence":"'Gender' is nominal; 'Temperature' is ratio; 'Star Rating' is ordinal.","difficulty":"Beginner","day":"2"},{"word":"ETL (Extract Transform Load)","article":"","word_type":"Data Engineering","definition_de":"Pipeline extracting data from sources, transforming it, and loading into a destination.","definition_en":"Mining ore, smelting it, and shipping ingots.","synonyms":"Data Pipeline, SQL, Data Warehouse","example_sentence":"Pulling daily sales CSVs, converting currency, loading into a data warehouse.","difficulty":"Intermediate","day":"2"},{"word":"Data Lifecycle","article":"","word_type":"Foundation","definition_de":"Stages: generate → collect → process → analyse → archive → destroy.","definition_en":"Birth to retirement of a data record.","synonyms":"Data Governance, ETL, Retention Policy","example_sentence":"A transaction is created at POS, stored in DB, analysed quarterly, archived.","difficulty":"Beginner","day":"2"},{"word":"Pivot Table","article":"","word_type":"Analysis","definition_de":"Interactive table that reorganises and summarises data along chosen dimensions.","definition_en":"Rotating a spreadsheet to see it from a different angle.","synonyms":"Aggregation, Cross-tabulation","example_sentence":"Pivot sales by region × product to find best-selling combos per region.","difficulty":"Beginner","day":"2"},{"word":"Statistical Significance","article":"","word_type":"Statistics","definition_de":"A result is unlikely (p < 0.05) to have occurred by chance alone.","definition_en":"Deciding whether a coin flip result is luck or a biased coin.","synonyms":"p-value, Hypothesis Test, Confidence Interval","example_sentence":"A/B test shows 3% uplift; p=0.02 → statistically significant.","difficulty":"Intermediate","day":"2"},{"word":"A/B Testing","article":"","word_type":"Analysis","definition_de":"Comparing two variants to determine which performs better on a metric.","definition_en":"Running a race between two webpage versions to pick the winner.","synonyms":"Statistical Significance, Control Group","example_sentence":"Version B email subject line has 12% higher open rate than Version A.","difficulty":"Intermediate","day":"2"},{"word":"Outlier","article":"","word_type":"Statistics","definition_de":"A data point significantly different from other observations.","definition_en":"The one student who scored 10/100 when everyone else got 80+.","synonyms":"IQR, Z-Score, Data Cleaning","example_sentence":"A $1M transaction in a dataset of $50 average purchases flags as fraud.","difficulty":"Beginner","day":"2"},{"word":"Correlation","article":"","word_type":"Statistics","definition_de":"Statistical measure of how two variables move together (range −1 to +1).","definition_en":"Two things that tend to happen at the same time — but one may not cause the other.","synonyms":"Causation, Regression, Scatter Plot","example_sentence":"r = 0.85 between ad spend and revenue suggests strong positive relationship.","difficulty":"Beginner","day":"2"},{"word":"Causation vs Correlation","article":"","word_type":"Statistics","definition_de":"Correlation is co-movement; causation means one variable directly affects the other.","definition_en":"Carrying an umbrella doesn't cause rain, even though they correlate.","synonyms":"Confounding Variable, Experiment Design","example_sentence":"Shoe size correlates with reading ability in children — age causes both.","difficulty":"Intermediate","day":"2"},{"word":"Case Study","article":"","word_type":"Communication","definition_de":"In-depth analysis of a real-world problem using data, as a portfolio piece.","definition_en":"A detective's full case report explaining how they solved the mystery.","synonyms":"Data Storytelling, Portfolio","example_sentence":"Analysing Cyclistic bike-share data to recommend marketing strategy.","difficulty":"Beginner","day":"2"},{"word":"Data Storytelling","article":"","word_type":"Communication","definition_de":"Combining data, visuals, and narrative to communicate insights compellingly.","definition_en":"Writing a newspaper article where the headline is the key insight.","synonyms":"Dashboard, Data Viz, Presentation","example_sentence":"Slide deck: revenue decline chart + root cause + recommendation.","difficulty":"Beginner","day":"2"},{"word":"BigQuery","article":"","word_type":"Tool","definition_de":"Google's serverless, scalable cloud data warehouse for SQL analytics.","definition_en":"A giant cloud filing cabinet you can search with SQL at petabyte scale.","synonyms":"SQL, Data Warehouse, Cloud","example_sentence":"Querying 500GB of Google Analytics data in under 10 seconds.","difficulty":"Intermediate","day":"2"},{"word":"Null Value","article":"","word_type":"Data Quality","definition_de":"A missing or undefined value in a dataset field.","definition_en":"A blank cell in a spreadsheet where there should be a number.","synonyms":"Data Cleaning, Imputation, IS NULL","example_sentence":"Customer age is NULL because they didn't fill in their birth date.","difficulty":"Beginner","day":"2"},{"word":"VLOOKUP","article":"","word_type":"Spreadsheet","definition_de":"Searches a column for a key and returns a value from a specified adjacent column.","definition_en":"A phone book lookup: given a name, find their number.","synonyms":"Spreadsheets, INDEX-MATCH, Formula","example_sentence":"=VLOOKUP(A2, Products!A:C, 2, FALSE) returns the product name.","difficulty":"Beginner","day":"2"},{"word":"INDEX-MATCH","article":"","word_type":"Spreadsheet","definition_de":"More flexible alternative to VLOOKUP; can look in any direction.","definition_en":"A smarter phone book that can look up numbers forwards or backwards.","synonyms":"VLOOKUP, Spreadsheets, Formula","example_sentence":"=INDEX(C:C, MATCH(A2, B:B, 0)) finds a value even if key column is to the right.","difficulty":"Intermediate","day":"2"},{"word":"Conditional Formatting","article":"","word_type":"Spreadsheet","definition_de":"Automatically applies formatting (colour, icons) to cells meeting defined criteria.","definition_en":"Traffic lights that turn red automatically when a value is too high.","synonyms":"Spreadsheets, Data Visualisation","example_sentence":"Highlighting cells red where sales < target in a monthly tracker.","difficulty":"Beginner","day":"3"},{"word":"Data Validation","article":"","word_type":"Spreadsheet / Data Quality","definition_de":"Restricting the type or range of values entered in a cell or field.","definition_en":"A bouncer at the door only letting in valid guests.","synonyms":"Data Quality, Data Cleaning, Schema","example_sentence":"Drop-down list limiting 'Status' to: Open, Closed, Pending.","difficulty":"Beginner","day":"3"},{"word":"COUNT / COUNTIF","article":"","word_type":"Spreadsheet Function","definition_de":"Counts cells; COUNTIF counts only cells meeting a specified condition.","definition_en":"Counting how many apples are in a basket, or how many are red.","synonyms":"Aggregation, Spreadsheets, SUMIF","example_sentence":"=COUNTIF(D:D, 'Completed') counts all completed tasks.","difficulty":"Beginner","day":"3"},{"word":"SUMIF / SUMIFS","article":"","word_type":"Spreadsheet Function","definition_de":"Sums values in a range that meet one or more conditions.","definition_en":"Adding up only the receipts from a specific store.","synonyms":"Aggregation, COUNTIF, Spreadsheets","example_sentence":"=SUMIFS(Sales, Region, 'North', Month, 'Jan') sums North January sales.","difficulty":"Beginner","day":"3"},{"word":"IQR (Interquartile Range)","article":"","word_type":"Statistics","definition_de":"The range between the 25th and 75th percentile; measures statistical spread.","definition_en":"The middle 50% of a sorted list of values — ignoring extremes.","synonyms":"Outlier, Box Plot, Median","example_sentence":"IQR = 20 means the middle 50% of salaries spans £20k.","difficulty":"Beginner","day":"3"},{"word":"Box Plot","article":"","word_type":"Visualisation","definition_de":"Shows median, quartiles, and outliers of a distribution in a compact graphic.","definition_en":"A diagram that summarises the full spread of data in one box.","synonyms":"IQR, Median, Outlier, Distribution","example_sentence":"Box plots comparing salary distributions across 5 departments.","difficulty":"Beginner","day":"3"},{"word":"Histogram","article":"","word_type":"Visualisation","definition_de":"Bar chart showing frequency distribution of a continuous variable in bins.","definition_en":"Stacking blocks to show how tall people cluster around certain height ranges.","synonyms":"Distribution, Frequency, Bar Chart","example_sentence":"Histogram of customer ages showing a peak in the 25–34 bin.","difficulty":"Beginner","day":"3"},{"word":"Scatter Plot","article":"","word_type":"Visualisation","definition_de":"Plots two variables as x/y points to reveal correlations or clusters.","definition_en":"A field of dots where patterns show whether two things move together.","synonyms":"Correlation, Regression, Trend Line","example_sentence":"GDP per capita vs life expectancy scatter plot — clear positive correlation.","difficulty":"Beginner","day":"3"},{"word":"Heat Map","article":"","word_type":"Visualisation","definition_de":"Colour-coded matrix where colour intensity represents magnitude of values.","definition_en":"A weather map where dark red means 'very hot' and dark blue means 'very cold'.","synonyms":"Dashboard, Data Viz, Correlation Matrix","example_sentence":"Website click heat map showing which page areas users interact with most.","difficulty":"Beginner","day":"3"},{"word":"Mean / Median / Mode","article":"","word_type":"Statistics","definition_de":"Mean: average. Median: middle value. Mode: most frequent value.","definition_en":"Three different ways to answer 'What is a typical salary here?'","synonyms":"Descriptive Statistics, Distribution","example_sentence":"Mean salary = £50k but median = £35k because a few executives skew the average.","difficulty":"Beginner","day":"3"},{"word":"Standard Deviation","article":"","word_type":"Statistics","definition_de":"Measures the average spread of data values around the mean.","definition_en":"How consistently a darts player hits near the bullseye.","synonyms":"Variance, Normal Distribution, Z-Score","example_sentence":"SD = 5 for exam scores means most students scored within 5 marks of the mean.","difficulty":"Beginner","day":"3"},{"word":"Normal Distribution","article":"","word_type":"Statistics","definition_de":"Bell-shaped distribution where data clusters symmetrically around the mean.","definition_en":"Most people's heights cluster around average — very few are extremely tall or short.","synonyms":"Mean, Standard Deviation, Z-Score","example_sentence":"IQ scores follow a normal distribution: mean 100, SD 15.","difficulty":"Beginner","day":"3"},{"word":"Z-Score","article":"","word_type":"Statistics","definition_de":"Number of standard deviations a value is from the mean.","definition_en":"Measuring how unusual a value is relative to the crowd.","synonyms":"Standard Deviation, Outlier, Normalisation","example_sentence":"Z-score = 3 flags a transaction as a potential outlier (3 SDs above mean).","difficulty":"Intermediate","day":"3"},{"word":"p-value","article":"","word_type":"Statistics","definition_de":"Probability of observing results as extreme as the data if the null hypothesis is true.","definition_en":"The probability that your result was just dumb luck.","synonyms":"Statistical Significance, Hypothesis Test","example_sentence":"p=0.03: only 3% chance the A/B difference is random → reject null hypothesis.","difficulty":"Intermediate","day":"3"},{"word":"Confidence Interval","article":"","word_type":"Statistics","definition_de":"Range of values within which the true parameter lies with a specified probability.","definition_en":"A weather forecast that says 'between 18°C and 22°C' rather than a single number.","synonyms":"p-value, Statistical Significance, Margin of Error","example_sentence":"95% CI [42%, 48%] for customer satisfaction means true rate is in that range.","difficulty":"Intermediate","day":"3"},{"word":"Hypothesis Testing","article":"","word_type":"Statistics","definition_de":"Formal procedure to determine if observed data provides enough evidence to reject H₀.","definition_en":"Scientific method for deciding if an experiment's result is real or chance.","synonyms":"p-value, Statistical Significance, A/B Test","example_sentence":"H₀: new feature has no effect on conversion; p=0.01 → reject null, adopt feature.","difficulty":"Intermediate","day":"4"},{"word":"Data Governance","article":"","word_type":"Foundation","definition_de":"Policies and standards ensuring data is managed, used, and protected correctly.","definition_en":"The rulebook for how an organisation handles its data.","synonyms":"Data Privacy, Data Quality, Metadata","example_sentence":"GDPR compliance framework defining data retention, access, and deletion policies.","difficulty":"Intermediate","day":"4"},{"word":"GDPR","article":"","word_type":"Ethics","definition_de":"EU regulation governing how organisations collect, store, and process personal data.","definition_en":"Europe's privacy law that gives citizens control over their personal data.","synonyms":"Data Privacy, Data Governance, PII","example_sentence":"Requiring explicit consent before storing cookies; right to be forgotten requests.","difficulty":"Beginner","day":"4"},{"word":"PII (Personally Identifiable Information)","article":"","word_type":"Ethics","definition_de":"Data that can be used to identify a specific individual (name, email, SSN).","definition_en":"Any detail that could help you find a specific person in a crowd.","synonyms":"GDPR, Data Privacy, Anonymisation","example_sentence":"Masking customer emails (a***@gmail.com) before sharing data with analysts.","difficulty":"Beginner","day":"4"},{"word":"Data Dictionary","article":"","word_type":"Documentation","definition_de":"A reference document defining each field's name, type, description, and allowed values.","definition_en":"The glossary at the back of the data's textbook.","synonyms":"Metadata, Schema, Data Governance","example_sentence":"Data dictionary entry: 'churn_flag — Boolean — 1 if customer cancelled in period'.","difficulty":"Beginner","day":"4"},{"word":"Schema","article":"","word_type":"Data Engineering","definition_de":"The formal definition of a database's structure: tables, columns, types, and relationships.","definition_en":"The blueprint or floor plan of a database.","synonyms":"Data Dictionary, ERD, SQL","example_sentence":"Star schema: fact table of sales joined to dimension tables of date, product, customer.","difficulty":"Intermediate","day":"4"},{"word":"Entity Relationship Diagram (ERD)","article":"","word_type":"Data Engineering","definition_de":"Visual diagram showing database entities and how they relate to each other.","definition_en":"A family tree showing which tables are related and how.","synonyms":"Schema, Foreign Key, SQL","example_sentence":"ERD showing Orders → Customers (many-to-one) → Addresses (one-to-many).","difficulty":"Intermediate","day":"4"},{"word":"Primary Key","article":"","word_type":"SQL","definition_de":"A column (or combination) uniquely identifying each row in a table.","definition_en":"The ID badge number that is unique to each employee.","synonyms":"Foreign Key, Schema, SQL","example_sentence":"customer_id is the primary key of the Customers table.","difficulty":"Beginner","day":"4"},{"word":"Foreign Key","article":"","word_type":"SQL","definition_de":"A column referencing the primary key of another table, creating a relationship.","definition_en":"A cross-reference that connects one filing cabinet to another.","synonyms":"Primary Key, JOIN, Schema","example_sentence":"orders.customer_id references customers.customer_id.","difficulty":"Beginner","day":"4"},{"word":"Window Functions","article":"","word_type":"SQL","definition_de":"SQL functions that compute a value across a set of rows related to the current row.","definition_en":"Like GROUP BY but keeping all individual rows visible.","synonyms":"Aggregation, SQL, CTE","example_sentence":"RANK() OVER (PARTITION BY region ORDER BY sales DESC) ranks salespeople by region.","difficulty":"Advanced","day":"4"},{"word":"CTE (Common Table Expression)","article":"","word_type":"SQL","definition_de":"A named temporary result set defined with WITH, used within a single query.","definition_en":"A named scratch pad within a SQL query to make it more readable.","synonyms":"Subquery, SQL, Window Functions","example_sentence":"WITH monthly_sales AS (SELECT ...) SELECT * FROM monthly_sales WHERE ...","difficulty":"Intermediate","day":"4"},{"word":"Subquery","article":"","word_type":"SQL","definition_de":"A query nested inside another query.","definition_en":"A question inside a question — answering the inner one first.","synonyms":"CTE, JOIN, SQL","example_sentence":"SELECT * FROM orders WHERE customer_id IN (SELECT id FROM customers WHERE city='Berlin').","difficulty":"Intermediate","day":"4"},{"word":"Data Warehouse","article":"","word_type":"Data Engineering","definition_de":"A centralised repository optimised for analytics, storing structured historical data.","definition_en":"A giant organised archive of all of a company's historical records.","synonyms":"ETL, BigQuery, Schema, OLAP","example_sentence":"Snowflake data warehouse aggregating data from CRM, ERP, and web analytics.","difficulty":"Intermediate","day":"4"},{"word":"Data Lake","article":"","word_type":"Data Engineering","definition_de":"Storage repository holding vast amounts of raw data in native format until needed.","definition_en":"A giant unorganised swamp storing everything — files, images, logs, tables.","synonyms":"Data Warehouse, ETL, Big Data","example_sentence":"AWS S3 data lake ingesting raw clickstream logs, images, and JSON events.","difficulty":"Intermediate","day":"4"},{"word":"KPI (Key Performance Indicator)","article":"","word_type":"Business","definition_de":"A measurable value demonstrating how effectively an objective is being achieved.","definition_en":"A scoreboard metric that tells you whether you're winning or losing.","synonyms":"Dashboard, Business Metrics, OKR","example_sentence":"Monthly Active Users (MAU), Customer Acquisition Cost (CAC), NPS.","difficulty":"Beginner","day":"4"},{"word":"Looker / Looker Studio","article":"","word_type":"Tool","definition_de":"Google's BI platform for building reports and dashboards connected to data sources.","definition_en":"Google's answer to Tableau — drag-and-drop dashboards linked to BigQuery.","synonyms":"Tableau, Dashboard, BigQuery","example_sentence":"Marketing team self-serve dashboard in Looker Studio connected to GA4.","difficulty":"Beginner","day":"5"},{"word":"Google Analytics (GA4)","article":"","word_type":"Tool","definition_de":"Google's web analytics platform tracking user behaviour on websites and apps.","definition_en":"A counter that records everything visitors do on your website.","synonyms":"Dashboard, KPI, Data Visualisation","example_sentence":"Analysing GA4 funnel to see where users drop off before checkout.","difficulty":"Beginner","day":"5"},{"word":"Sampling Bias","article":"","word_type":"Statistics","definition_de":"When a sample is not representative of the population, skewing conclusions.","definition_en":"Surveying only gym members about average exercise habits.","synonyms":"Data Bias, Random Sampling, Representativeness","example_sentence":"Online survey over-represents tech-savvy younger demographics.","difficulty":"Intermediate","day":"5"},{"word":"Random Sampling","article":"","word_type":"Statistics","definition_de":"Selecting a subset where every member of the population has equal chance of inclusion.","definition_en":"Drawing names from a hat — everyone has an equal shot.","synonyms":"Sampling Bias, Confidence Interval, Survey","example_sentence":"Randomly sampling 1000 customers from 1M to estimate satisfaction.","difficulty":"Beginner","day":"5"},{"word":"Descriptive Statistics","article":"","word_type":"Statistics","definition_de":"Summarising and describing the main features of a dataset (mean, median, SD, range).","definition_en":"Taking a photo of the data — what does it look like right now?","synonyms":"Mean, Standard Deviation, Distribution","example_sentence":"Report summarising: mean age 34, SD 8, range 18–65, median 32.","difficulty":"Beginner","day":"5"},{"word":"Inferential Statistics","article":"","word_type":"Statistics","definition_de":"Using sample data to make inferences and generalisations about a larger population.","definition_en":"Tasting one spoonful of soup to judge whether the whole pot needs salt.","synonyms":"Confidence Interval, Hypothesis Test, Sampling","example_sentence":"Estimating national unemployment from a sample of 50k households.","difficulty":"Intermediate","day":"5"},{"word":"Data-Driven Decision Making","article":"","word_type":"Foundation","definition_de":"Using data and evidence rather than intuition to guide business decisions.","definition_en":"Letting the scoreboard decide the strategy instead of gut feeling.","synonyms":"KPI, Dashboard, Business Analytics","example_sentence":"Netflix using viewing data to decide which shows to commission.","difficulty":"Beginner","day":"5"},{"word":"Structured Data","article":"","word_type":"Data Concept","definition_de":"Data organised in a predefined schema, typically in rows and columns.","definition_en":"Data stored neatly in a table like a spreadsheet.","synonyms":"Unstructured Data, Schema, SQL","example_sentence":"SQL database tables of customer orders with fixed columns.","difficulty":"Beginner","day":"5"},{"word":"Unstructured Data","article":"","word_type":"Data Concept","definition_de":"Data with no predefined format: text, images, audio, video, social media posts.","definition_en":"A pile of Post-it notes with handwritten scribbles.","synonyms":"Structured Data, NLP, Data Lake","example_sentence":"Customer reviews, support emails, Instagram photos.","difficulty":"Beginner","day":"5"},{"word":"Tidy Data","article":"","word_type":"Data Prep","definition_de":"Each variable is a column, each observation is a row, each value is a cell.","definition_en":"The 'clean desk' principle applied to data tables.","synonyms":"Data Cleaning, R (tidyr), Reshape","example_sentence":"Converting a wide pivot table into long format where each sale is one row.","difficulty":"Intermediate","day":"5"},{"word":"Reshaping / Melting","article":"","word_type":"Data Prep","definition_de":"Converting between wide format (many columns) and long format (many rows).","definition_en":"Unfolding a folded piece of paper to lay it flat.","synonyms":"Tidy Data, Pivot Table, Pandas","example_sentence":"pandas.melt() converting monthly sales columns into a single 'month' column.","difficulty":"Intermediate","day":"5"},{"word":"Cohort Analysis","article":"","word_type":"Analysis","definition_de":"Tracking behaviour of groups of users who share a common characteristic over time.","definition_en":"Following the class of 2020 graduates to see how their careers develop.","synonyms":"Retention, Churn, Time Series","example_sentence":"Retention analysis: users who signed up in January 2024 — what % return each week?","difficulty":"Intermediate","day":"5"},{"word":"Funnel Analysis","article":"","word_type":"Analysis","definition_de":"Measuring how users progress through a sequence of steps toward a goal.","definition_en":"Counting how many people enter a shop, pick up an item, and actually buy it.","synonyms":"Conversion Rate, Dashboard, Cohort","example_sentence":"E-commerce funnel: 10k visit → 3k add to cart → 1k checkout → 800 purchase.","difficulty":"Intermediate","day":"5"},{"word":"Conversion Rate","article":"","word_type":"Metric","definition_de":"Percentage of users who complete a desired action out of all who could have.","definition_en":"What fraction of window-shoppers actually buy something.","synonyms":"Funnel Analysis, A/B Test, KPI","example_sentence":"2% conversion rate: 2 of every 100 visitors make a purchase.","difficulty":"Beginner","day":"5"},{"word":"Churn Rate","article":"","word_type":"Metric","definition_de":"Percentage of customers who stop using a service in a given period.","definition_en":"The leaking bucket — how fast customers are leaving.","synonyms":"Retention Rate, Cohort, KPI","example_sentence":"Monthly churn of 5% means the company loses 5% of users each month.","difficulty":"Beginner","day":"5"},{"word":"Retention Rate","article":"","word_type":"Metric","definition_de":"Percentage of customers who continue using a service over a period.","definition_en":"How full the bucket stays despite the leaks.","synonyms":"Churn Rate, Cohort, KPI","example_sentence":"30-day retention of 40% means 40% of new users are still active after a month.","difficulty":"Beginner","day":"6"},{"word":"Data Analyst Role","article":"","word_type":"Career","definition_de":"Collects, cleans, analyses data and communicates insights to support decisions.","definition_en":"The person who turns a mess of numbers into clear recommendations.","synonyms":"Data Scientist, BI Analyst, SQL","example_sentence":"Analyst presents weekly performance report with visualisations to the marketing team.","difficulty":"Beginner","day":"6"},{"word":"Imputation","article":"","word_type":"Data Prep","definition_de":"Filling in missing values using statistical methods (mean, median, model-based).","definition_en":"Making an educated guess to fill in a blank on a form.","synonyms":"Null Value, Data Cleaning, Missing Data","example_sentence":"Replacing NULL ages with the median age of the same customer segment.","difficulty":"Intermediate","day":"6"},{"word":"Duplicate Records","article":"","word_type":"Data Quality","definition_de":"Identical or near-identical rows appearing multiple times in a dataset.","definition_en":"The same person registering for a newsletter twice with different emails.","synonyms":"Data Cleaning, Data Quality","example_sentence":"Using df.drop_duplicates() in pandas to remove 1200 duplicate order records.","difficulty":"Beginner","day":"6"},{"word":"Regular Expressions (Regex)","article":"","word_type":"Tool","definition_de":"Patterns used to match, search, and extract text based on defined rules.","definition_en":"A smart 'find-and-replace' that understands patterns, not just exact words.","synonyms":"Data Cleaning, SQL, Python","example_sentence":"Extracting all email addresses from 10k customer notes with one regex pattern.","difficulty":"Intermediate","day":"6"},{"word":"Data Analyst Portfolio","article":"","word_type":"Career","definition_de":"A collection of projects demonstrating analytical skills to prospective employers.","definition_en":"A professional photo album showing your best work.","synonyms":"Case Study, Data Storytelling","example_sentence":"GitHub repository with 3 case studies using SQL, Python, and Tableau.","difficulty":"Beginner","day":"6"},{"word":"Open Data","article":"","word_type":"Foundation","definition_de":"Data made freely available to the public to use, share, and build on.","definition_en":"A public library where anyone can borrow the books for free.","synonyms":"Data Ethics, Data Sources","example_sentence":"World Bank Open Data providing GDP, health, and education stats for 200+ countries.","difficulty":"Beginner","day":"6"},{"word":"Geospatial Data","article":"","word_type":"Data Concept","definition_de":"Data that includes geographic coordinates or location attributes.","definition_en":"Data with a 'where' attached to it — every record has a map address.","synonyms":"GIS, Heat Map, Tableau Maps","example_sentence":"Plotting restaurant delivery zones on a map using latitude/longitude data.","difficulty":"Intermediate","day":"6"},{"word":"Time Intelligence","article":"","word_type":"SQL / Analysis","definition_de":"Functions calculating values across time periods (YTD, MTD, rolling averages).","definition_en":"A built-in calendar that lets you compare this month to last month automatically.","synonyms":"DAX, Power BI, Window Functions","example_sentence":"CALCULATE(SUM(Sales), DATESYTD(Calendar[Date])) for year-to-date revenue in Power BI.","difficulty":"Intermediate","day":"6"},{"word":"Power BI","article":"","word_type":"Tool","definition_de":"Microsoft's BI platform for interactive dashboards connected to hundreds of data sources.","definition_en":"Microsoft's answer to Tableau — drag-and-drop dashboards with Excel integration.","synonyms":"DAX, Dashboard, Tableau","example_sentence":"Connecting Power BI to Azure SQL to build a live executive KPI dashboard.","difficulty":"Beginner","day":"6"},{"word":"DAX (Data Analysis Expressions)","article":"","word_type":"Tool","definition_de":"Formula language used in Power BI and Excel Power Pivot for calculated columns and measures.","definition_en":"Excel formulas, but turbocharged for working across entire data models.","synonyms":"Power BI, Calculated Column, Measure","example_sentence":"MEASURE Total Sales = SUM(Orders[Amount]) used in every visual in a Power BI report.","difficulty":"Intermediate","day":"6"},{"word":"Data Modelling","article":"","word_type":"Data Engineering","definition_de":"Defining how tables relate to each other through keys and cardinality.","definition_en":"Drawing the blueprint of how all the database tables fit together.","synonyms":"Schema, ERD, Foreign Key, Star Schema","example_sentence":"Star schema: fact table of sales + dimension tables for date, product, customer.","difficulty":"Intermediate","day":"6"},{"word":"Star Schema","article":"","word_type":"Data Engineering","definition_de":"Data warehouse design with a central fact table surrounded by dimension tables.","definition_en":"A star shape: the big fact table in the centre, smaller dimension tables radiating out.","synonyms":"Data Modelling, Snowflake Schema, OLAP","example_sentence":"Sales fact table joined to Date, Product, Customer, Store dimension tables.","difficulty":"Intermediate","day":"6"},{"word":"OLAP (Online Analytical Processing)","article":"","word_type":"Data Engineering","definition_de":"Technology allowing fast multi-dimensional analysis of large data volumes.","definition_en":"Being able to slice a 3D data cube any way you want instantly.","synonyms":"Data Warehouse, Star Schema, BI","example_sentence":"Pivoting a sales cube by product × region × quarter in under a second.","difficulty":"Intermediate","day":"6"},{"word":"Data Profiling","article":"","word_type":"Data Quality","definition_de":"Examining a dataset to understand its structure, content, completeness, and quality.","definition_en":"A health check-up for your data — what does it look like and what's wrong?","synonyms":"Data Cleaning, Data Quality, EDA","example_sentence":"Profiling a CRM export: 12% nulls in email, 3% duplicates, wrong date format.","difficulty":"Beginner","day":"6"},{"word":"EDA (Exploratory Data Analysis)","article":"","word_type":"Analysis","definition_de":"Using statistics and visualisations to understand a dataset before modelling.","definition_en":"Walking around a new city before you start planning your route.","synonyms":"Descriptive Statistics, Visualisation, Profiling","example_sentence":"Plotting histograms, box plots, and correlation matrices on raw customer data.","difficulty":"Beginner","day":"7"},{"word":"Date Functions (SQL)","article":"","word_type":"SQL","definition_de":"SQL functions for extracting, formatting, and calculating with date/time values.","definition_en":"A calendar toolkit built into SQL so you can ask 'what day of the week was this?'","synonyms":"SQL, Aggregation, Time Intelligence","example_sentence":"EXTRACT(MONTH FROM order_date) to group sales by month.","difficulty":"Beginner","day":"7"},{"word":"String Functions (SQL)","article":"","word_type":"SQL","definition_de":"SQL functions for manipulating text: CONCAT, SUBSTR, TRIM, UPPER, REPLACE.","definition_en":"A text editor built into SQL for cleaning and reshaping string values.","synonyms":"SQL, Data Cleaning, Regex","example_sentence":"TRIM(LOWER(email)) standardising messy email addresses in a customer table.","difficulty":"Beginner","day":"7"},{"word":"CASE WHEN (SQL)","article":"","word_type":"SQL","definition_de":"Conditional expression in SQL producing different values based on specified conditions.","definition_en":"An IF-THEN-ELSE statement inside a SQL query.","synonyms":"SQL, Conditional Logic, Aggregation","example_sentence":"CASE WHEN score >= 90 THEN 'A' WHEN score >= 80 THEN 'B' ELSE 'C' END.","difficulty":"Beginner","day":"7"},{"word":"Calculated Field","article":"","word_type":"Visualisation","definition_de":"A new field created inside a BI tool by applying a formula to existing fields.","definition_en":"Building a new column on the fly without changing the underlying data.","synonyms":"Tableau, DAX, Derived Metric","example_sentence":"Profit Margin = (Revenue − Cost) / Revenue as a calculated field in Tableau.","difficulty":"Beginner","day":"7"},{"word":"Parameter (BI Tool)","article":"","word_type":"Visualisation","definition_de":"A user-controlled input variable that dynamically changes views or calculations.","definition_en":"A slider or drop-down that lets the user adjust what the chart shows.","synonyms":"Tableau, Dashboard, Filter","example_sentence":"Tableau parameter letting users toggle between 'Monthly' and 'Weekly' views.","difficulty":"Intermediate","day":"7"},{"word":"Data Source Connection","article":"","word_type":"Tool","definition_de":"Linking a BI tool or script directly to a database, CSV, or cloud service.","definition_en":"Plugging a television into a cable box — live data flows into the tool.","synonyms":"Tableau, BigQuery, ETL","example_sentence":"Connecting Tableau to a live BigQuery table for real-time sales monitoring.","difficulty":"Beginner","day":"7"},{"word":"Trend Line","article":"","word_type":"Visualisation","definition_de":"A line fitted to a scatter plot or time series to show direction and rate of change.","definition_en":"A ruler laid across a scatter of dots to show the general direction.","synonyms":"Regression, Scatter Plot, Forecasting","example_sentence":"Adding a linear trend line to monthly revenue chart to project next quarter.","difficulty":"Beginner","day":"7"},{"word":"Forecasting","article":"","word_type":"Analysis","definition_de":"Predicting future values based on historical patterns and trends.","definition_en":"Extending the line of history into the future to estimate where it's heading.","synonyms":"Time Series, Trend Line, ARIMA","example_sentence":"Tableau's built-in exponential smoothing forecasting next 6 months of revenue.","difficulty":"Intermediate","day":"7"},{"word":"Stakeholder Communication","article":"","word_type":"Career","definition_de":"Presenting data insights clearly to non-technical audiences to drive decisions.","definition_en":"Translating 'the p-value is 0.03' into 'this change is very likely to be real'.","synonyms":"Data Storytelling, Dashboard, Presentation","example_sentence":"Executive summary slide: one chart + one insight + one recommendation per page.","difficulty":"Beginner","day":"7"}];
+
+const TL = {noun:'Nomen', verb:'Verb', adjective:'Adjektiv', other:'Andere'};
+let day = 1, activeFilter = 'all', active = null;
+let status = {}, notes = {};
+// sessionColors: colors visible in current view - resets when slider moves
+let sessionColors = {};
+let autoPopup = false;
+const MAX_DAY = 7;
+
+function lsGet(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch(e) { return null; } }
+function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} }
+
+function init() {
+  const s = lsGet('daberg_status'); if (s) status = s;
+  const n = lsGet('daberg_notes'); if (n) notes = n;
+}
+
+function wkey(w) { return w.day + '_' + w.word; }
+
+function wordsForDay(d) {
+  let ws = VOCAB_DATA.filter(w => parseInt(w.day) === d);
+  if (activeFilter !== 'all') ws = ws.filter(w => w.word_type === activeFilter);
+  return ws;
+}
+
+// When filter is active: get all matching words chunked into groups of 30
+function getFilteredGroups() {
+  const all = VOCAB_DATA.filter(w => w.word_type === activeFilter);
+  const groups = [];
+  for (let i = 0; i < all.length; i += 30) {
+    groups.push(all.slice(i, i + 30));
+  }
+  return groups;
+}
+
+function updateProgress() {
+  const shown = VOCAB_DATA.filter(w => parseInt(w.day) <= day);
+  const known = shown.filter(w => status[wkey(w)] === 'known').length;
+  const pct = shown.length ? (known / shown.length * 100) : 0;
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-txt').textContent = known + ' / ' + shown.length + ' bekannt';
+  const totalKnown = VOCAB_DATA.filter(w => status[wkey(w)] === 'known').length;
+  document.getElementById('stats-top').textContent = VOCAB_DATA.length + ' Worter / ' + totalKnown + ' bekannt';
+}
+
+function render() {
+  const wrap = document.getElementById('cols-wrap');
+  wrap.innerHTML = '';
+
+  // Hide/show day nav based on filter
+  const navWrap = document.getElementById('nav-wrap');
+  if (navWrap) navWrap.style.display = activeFilter === 'all' ? '' : 'none';
+
+  if (activeFilter !== 'all') {
+    // Filtered mode: all matching words packed into groups of 30, no day separation
+    const groups = getFilteredGroups();
+    groups.forEach((ws, gi) => {
+      const col = document.createElement('div');
+      col.className = 'day-col';
+      const header = document.createElement('div');
+      header.className = 'col-header';
+      header.innerHTML = '<span class="col-title">Gruppe ' + (gi + 1) + '</span><span class="col-sub">&nbsp;</span>';
+      col.appendChild(header);
+      const list = document.createElement('div');
+      list.className = 'word-list';
+      ws.forEach(w => {
+        const k = wkey(w);
+        const st = sessionColors[k];
+        const isAct = active && wkey(active) === k;
+        let cls = 'word-item';
+        if (st === 'known') cls += ' known';
+        else if (st === 'unknown') cls += ' unknown';
+        if (isAct) cls += ' active-word';
+        const div = document.createElement('div');
+        div.className = cls;
+        div.textContent = w.word;
+        div.addEventListener('click', () => openModal(w));
+        list.appendChild(div);
+      });
+      col.appendChild(list);
+      wrap.appendChild(col);
+    });
+  } else {
+    // Normal mode: show days 1..day
+    for (let d = 1; d <= day; d++) {
+      const ws = getWordsForDayOrdered(d);
+      const col = document.createElement('div');
+      col.className = 'day-col';
+      const header = document.createElement('div');
+      header.className = 'col-header';
+      const dayWs = VOCAB_DATA.filter(w => parseInt(w.day) === d);
+      const knownCount = dayWs.filter(w => sessionColors[wkey(w)] === 'known').length;
+      const pct = dayWs.length ? Math.round(knownCount / dayWs.length * 100) : 0;
+      header.innerHTML = '<span class="col-title">Gruppe ' + d + '</span><span class="col-sub">Tag ' + d + '</span><div class="col-prog-wrap"><div class="col-prog-fill" style="width:' + pct + '%"></div></div><div class="col-prog-label">' + knownCount + '/' + dayWs.length + '</div>';
+      col.appendChild(header);
+      const list = document.createElement('div');
+      list.className = 'word-list';
+      ws.forEach(w => {
+        const k = wkey(w);
+        const st = sessionColors[k];
+        const isAct = active && wkey(active) === k;
+        let cls = 'word-item';
+        if (st === 'known') cls += ' known';
+        else if (st === 'unknown') cls += ' unknown';
+        if (isAct) cls += ' active-word';
+        const div = document.createElement('div');
+        div.className = cls;
+        div.textContent = w.word;
+        div.addEventListener('click', () => openModal(w));
+        list.appendChild(div);
+      });
+      col.appendChild(list);
+      wrap.appendChild(col);
+    }
+  }
+  updateProgress();
+}
+function openModal(w) {
+  active = w;
+  render();
+  const k = wkey(w);
+  const syns = w.synonyms ? w.synonyms.split(',').map(s => s.trim()).filter(Boolean) : [];
+  let exHl = w.example_sentence;
+  try {
+    const re = new RegExp('(' + w.word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'i');
+    exHl = w.example_sentence.replace(re, '<u>$1</u>');
+  } catch(e) {}
+
+  const body = document.getElementById('modal-body');
+  body.innerHTML = '';
+
+  const headerDiv = document.createElement('div');
+  headerDiv.className = 'mword-row';
+  if (w.article) {
+    const art = document.createElement('span');
+    art.className = 'marticle';
+    art.textContent = w.article;
+    headerDiv.appendChild(art);
+  }
+  const wordSpan = document.createElement('span');
+  wordSpan.className = 'mword';
+  wordSpan.textContent = w.word;
+  headerDiv.appendChild(wordSpan);
+  const audioBtn = document.createElement('button');
+  audioBtn.className = 'maudio';
+  audioBtn.title = 'Aussprache';
+  audioBtn.textContent = String.fromCodePoint(0x1F50A);
+  audioBtn.addEventListener('click', () => speak(w.word));
+  headerDiv.appendChild(audioBtn);
+  body.appendChild(headerDiv);
+
+  const typeDiv = document.createElement('div');
+  typeDiv.className = 'mtype';
+  typeDiv.textContent = (TL[w.word_type] || w.word_type) + ':';
+  body.appendChild(typeDiv);
+
+  const defDe = document.createElement('div');
+  defDe.className = 'mdef-de';
+  defDe.textContent = w.definition_de;
+  body.appendChild(defDe);
+
+  const defEn = document.createElement('div');
+  defEn.className = 'mdef-en';
+  defEn.textContent = w.definition_en;
+  body.appendChild(defEn);
+
+  const ex = document.createElement('p');
+  ex.className = 'mexample';
+  ex.innerHTML = exHl;
+  body.appendChild(ex);
+
+  if (syns.length) {
+    const synLabel = document.createElement('div');
+    synLabel.className = 'msyn-label';
+    synLabel.textContent = 'Synonyme:';
+    body.appendChild(synLabel);
+    syns.forEach(s => {
+      const sd = document.createElement('div');
+      sd.className = 'msyn';
+      sd.textContent = s;
+      body.appendChild(sd);
+    });
+  }
+
+  const ta = document.createElement('textarea');
+  ta.className = 'mnotes';
+  ta.placeholder = 'Notizen hier schreiben...';
+  ta.value = notes[k] || '';
+  ta.addEventListener('input', () => { notes[k] = ta.value; lsSet('daberg_notes', notes); });
+  body.appendChild(ta);
+
+  const hint = document.createElement('p');
+  hint.className = 'mnotes-hint';
+  hint.textContent = 'Notizen werden nur auf diesem Gerat gespeichert.';
+  body.appendChild(hint);
+
+  const actions = document.createElement('div');
+  actions.className = 'mactions';
+  const btnK = document.createElement('button');
+  btnK.className = 'btn-k';
+  btnK.textContent = String.fromCharCode(10003) + ' Bekannt (G)';
+  btnK.addEventListener('click', () => markWord('known'));
+  const btnU = document.createElement('button');
+  btnU.className = 'btn-u';
+  btnU.textContent = String.fromCharCode(10007) + ' Nicht bekannt (R)';
+  btnU.addEventListener('click', () => markWord('unknown'));
+  actions.appendChild(btnK);
+  actions.appendChild(btnU);
+  body.appendChild(actions);
+
+  document.getElementById('overlay').style.display = 'flex';
+}
+
+function closeModal() {
+  document.getElementById('overlay').style.display = 'none';
+  render();
+}
+
+function overlayClick(e) { if (e.target === document.getElementById('overlay')) closeModal(); }
+
+function markWord(s) {
+  if (!active) return;
+  const k = wkey(active);
+  // save to persistent status
+  status[k] = s;
+  lsSet('daberg_status', status);
+  // save to session colors for visual display
+  sessionColors[k] = s;
+  // find next word respecting shuffle — search all visible cols as flat list
+  const _allCols = activeFilter !== 'all'
+    ? getFilteredGroups()
+    : getAllVisibleWords();
+  const _flat = _allCols.flat();
+  const idx = _flat.findIndex(w => wkey(w) === k);
+  const next = _flat[idx + 1] || null;
+  // close modal; if autoPopup is on, open next popup; else just highlight next word
+  document.getElementById('overlay').style.display = 'none';
+  if (next) {
+    active = next;
+    if (autoPopup) {
+      render();
+      openModal(next);
+      return;
+    }
+  } else {
+    active = null;
+  }
+  render();
+}
+
+function speak(word) {
+  if ('speechSynthesis' in window) {
+    const u = new SpeechSynthesisUtterance(word);
+    u.lang = 'de-DE'; u.rate = 0.85;
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+  }
+}
+
+// shuffleData holds the current word order override per day (or null = original)
+let shuffleData = {}; // {day: [words]} for normal mode, or {filtered: [words]} for filter mode
+
+function shuffleEverything() {
+  // shuffle all words across all days combined, then redistribute into same-size groups
+  const allWords = VOCAB_DATA.filter(w => parseInt(w.day) <= day);
+  for (let i = allWords.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [allWords[i], allWords[j]] = [allWords[j], allWords[i]];
+  }
+  // store as day groups keeping same sizes
+  const daySizes = {};
+  for (let d = 1; d <= day; d++) {
+    daySizes[d] = VOCAB_DATA.filter(w => parseInt(w.day) === d).length;
+  }
+  shuffleData = {};
+  let idx = 0;
+  for (let d = 1; d <= day; d++) {
+    shuffleData[d] = allWords.slice(idx, idx + daySizes[d]);
+    idx += daySizes[d];
+  }
+  render();
+}
+
+function shuffleWithinGroups() {
+  shuffleData = {};
+  for (let d = 1; d <= day; d++) {
+    const ws = VOCAB_DATA.filter(w => parseInt(w.day) === d).slice();
+    for (let i = ws.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [ws[i], ws[j]] = [ws[j], ws[i]];
+    }
+    shuffleData[d] = ws;
+  }
+  render();
+}
+
+function sortByColor() {
+  shuffleData = {};
+  for (let d = 1; d <= day; d++) {
+    const ws = VOCAB_DATA.filter(w => parseInt(w.day) === d).slice();
+    ws.sort((a, b) => {
+      const order = {known: 0, unknown: 1, undefined: 2};
+      return (order[sessionColors[wkey(a)]] ?? 2) - (order[sessionColors[wkey(b)]] ?? 2);
+    });
+    shuffleData[d] = ws;
+  }
+  render();
+}
+
+function getWordsForDayOrdered(d) {
+  if (shuffleData[d]) return shuffleData[d].filter(w => activeFilter === 'all' || w.word_type === activeFilter);
+  return wordsForDay(d);
+}
+
+function setFilter(f) {
+  activeFilter = f;
+  shuffleData = {}; // reset shuffle on filter change
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('on', b.dataset.type === f));
+  // show/hide shuffle actions only for Alle
+  const actions = document.getElementById('alle-actions');
+  if (actions) actions.style.display = f === 'all' ? 'flex' : 'none';
+  render();
+}
+
+
+
+function toggleAutoPopup(val) {
+  autoPopup = val;
+  document.getElementById('toggle-label').textContent = 'Auto-Popup: ' + (val ? 'An' : 'Aus');
+}
+
+function showReset() { document.getElementById('confirm-overlay').style.display = 'flex'; }
+function hideReset() { document.getElementById('confirm-overlay').style.display = 'none'; }
+function doReset() {
+  status = {}; notes = {}; sessionColors = {};
+  lsSet('daberg_status', status); lsSet('daberg_notes', notes);
+  hideReset(); active = null; render();
+}
+
+document.getElementById('day-slider').addEventListener('input', function() {
+  const newDay = parseInt(this.value);
+  const goingForward = newDay > day;
+  day = newDay;
+  document.getElementById('day-title').textContent = 'Group ' + day + ' of ' + MAX_DAY;
+  active = null;
+  document.getElementById('overlay').style.display = 'none';
+  if (goingForward) {
+    // moving forward: reset session colors so new day starts blank
+    sessionColors = {};
+  } else {
+    // moving backward: restore colors from persistent status
+    sessionColors = Object.assign({}, status);
+  }
+  render();
+  // scroll to show latest column
+  const scEl = document.getElementById('cols-scroll');
+  if (goingForward) scEl.scrollLeft = scEl.scrollWidth;
+});
+
+// WASD: navigate words across all visible columns
+// W = up, S = down within column, A = prev column, D = next column
+// Arrow Left/Right = change day
+// F = toggle popup, G = known, R = unknown
+
+function getAllVisibleWords() {
+  // returns array of arrays (one per col), respecting shuffle and filter
+  let all = [];
+  for (let d = 1; d <= day; d++) {
+    all.push(getWordsForDayOrdered(d));
+  }
+  return all;
+}
+
+function navigateWASD(dir) {
+  let cols;
+  if (activeFilter !== 'all') {
+    cols = getFilteredGroups();
+  } else {
+    cols = getAllVisibleWords();
+  }
+  if (!cols.length) return;
+
+  // find current position
+  let colIdx = -1, rowIdx = -1;
+  if (active) {
+    if (activeFilter !== 'all') {
+      // search across all filter groups
+      for (let ci = 0; ci < cols.length; ci++) {
+        const ri = cols[ci].findIndex(w => wkey(w) === wkey(active));
+        if (ri !== -1) { colIdx = ci; rowIdx = ri; break; }
+      }
+    } else {
+      // search all cols (shuffle may have moved words between cols)
+      for (let ci = 0; ci < cols.length; ci++) {
+        const ri = cols[ci].findIndex(w => wkey(w) === wkey(active));
+        if (ri !== -1) { colIdx = ci; rowIdx = ri; break; }
+      }
+    }
+  }
+
+  if (colIdx === -1) {
+    // nothing selected — start at last col, first word
+    colIdx = cols.length - 1;
+    rowIdx = 0;
+  } else {
+    if (dir === 'up') {
+      rowIdx = rowIdx - 1;
+      if (rowIdx < 0) rowIdx = 0;
+    } else if (dir === 'down') {
+      const colLen = cols[colIdx] ? cols[colIdx].length : 0;
+      rowIdx = rowIdx + 1;
+      if (rowIdx >= colLen) rowIdx = colLen - 1;
+    } else if (dir === 'left') {
+      colIdx = Math.max(0, colIdx - 1);
+      const colLen = cols[colIdx] ? cols[colIdx].length : 0;
+      rowIdx = Math.min(rowIdx, colLen - 1);
+    } else if (dir === 'right') {
+      colIdx = Math.min(cols.length - 1, colIdx + 1);
+      const colLen = cols[colIdx] ? cols[colIdx].length : 0;
+      rowIdx = Math.min(rowIdx, colLen - 1);
+    }
+  }
+
+  const targetCol = cols[colIdx];
+  if (targetCol && targetCol[rowIdx]) {
+    active = targetCol[rowIdx];
+    render();
+    const el = document.querySelector('.active-word');
+    if (el) el.scrollIntoView({block: 'nearest', inline: 'nearest'});
+  }
+}
+
+document.addEventListener('keydown', e => {
+  const tag = document.activeElement.tagName;
+  if (tag === 'TEXTAREA' || tag === 'INPUT') return;
+
+  // WASD: navigate words
+  if (e.key === 'w' || e.key === 'W') { e.preventDefault(); navigateWASD('up'); return; }
+  if (e.key === 's' || e.key === 'S') { e.preventDefault(); navigateWASD('down'); return; }
+  if (e.key === 'a' || e.key === 'A') { e.preventDefault(); navigateWASD('left'); return; }
+  if (e.key === 'd' || e.key === 'D') { e.preventDefault(); navigateWASD('right'); return; }
+
+  // Arrow Left/Right: change day
+  if (e.key === 'ArrowLeft') {
+    e.preventDefault();
+    if (day <= 1) return;
+    day = day - 1;
+    document.getElementById('day-slider').value = day;
+    document.getElementById('day-title').textContent = 'Group ' + day + ' of ' + MAX_DAY;
+    active = null;
+    document.getElementById('overlay').style.display = 'none';
+    sessionColors = Object.assign({}, status);
+    render();
+    return;
+  }
+  if (e.key === 'ArrowRight') {
+    e.preventDefault();
+    if (day >= MAX_DAY) return;
+    day = day + 1;
+    document.getElementById('day-slider').value = day;
+    document.getElementById('day-title').textContent = 'Group ' + day + ' of ' + MAX_DAY;
+    active = null;
+    document.getElementById('overlay').style.display = 'none';
+    sessionColors = {};
+    render();
+    // scroll to end to show new day
+    const sc = document.getElementById('cols-scroll');
+    sc.scrollLeft = sc.scrollWidth;
+    return;
+  }
+
+  // F: toggle popup for active word
+  if (e.key === 'f' || e.key === 'F') {
+    if (document.getElementById('overlay').style.display === 'flex') {
+      closeModal();
+    } else if (active) {
+      openModal(active);
+    }
+    return;
+  }
+
+  // G / R: mark known / unknown
+  // Q: speak active word
+  if (e.key === 'q' || e.key === 'Q') { if (active) speak(active.word); return; }
+
+  if (e.key === 'g' || e.key === 'G') { if (active) markWord('known'); return; }
+  if (e.key === 'r' || e.key === 'R') { if (active) markWord('unknown'); return; }
+  if (e.key === 'Escape') { closeModal(); return; }
+});
+
+init();
+render();
+
+// fade in on load
+window.addEventListener('load', () => {
+  document.body.style.opacity = '1';
+});
+
+function goBack(e) {
+  e.preventDefault();
+  document.body.style.opacity = '0';
+  setTimeout(() => { window.location.href = 'index.html'; }, 360);
+}
+</script>
+</body>
+</html>
