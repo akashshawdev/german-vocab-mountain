@@ -183,6 +183,8 @@ function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch
 function init() {
   const s = lsGet('vb_a2_status'); if (s) status = s;
   const n = lsGet('vb_a2_notes'); if (n) notes = n;
+  // restore session colors from saved status so colors show on reload
+  sessionColors = Object.assign({}, status);
 }
 
 function wkey(w) { return w.day + '_' + w.word; }

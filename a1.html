@@ -183,6 +183,8 @@ function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch
 function init() {
   const s = lsGet('vb2_status'); if (s) status = s;
   const n = lsGet('vb2_notes'); if (n) notes = n;
+  // restore session colors from saved status so colors show on reload
+  sessionColors = Object.assign({}, status);
 }
 
 function wkey(w) { return w.day + '_' + w.word; }
@@ -416,6 +418,7 @@ function markWord(s) {
     active = null;
   }
   render();
+  scrollToActive();
 }
 
 function speak(word) {
@@ -595,8 +598,7 @@ function navigateWASD(dir) {
   if (targetCol && targetCol[rowIdx]) {
     active = targetCol[rowIdx];
     render();
-    const el = document.querySelector('.active-word');
-    if (el) el.scrollIntoView({block: 'nearest', inline: 'nearest'});
+    scrollToActive();
   }
 }
 
@@ -657,6 +659,30 @@ document.addEventListener('keydown', e => {
   if (e.key === 'r' || e.key === 'R') { if (active) markWord('unknown'); return; }
   if (e.key === 'Escape') { closeModal(); return; }
 });
+
+function scrollToActive() {
+  // double rAF: first frame commits the render, second frame reads correct positions
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      const el = document.querySelector('.active-word');
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const viewH = window.innerHeight;
+      // account for sticky topbar + filter bar height (~110px)
+      const stickyH = 110;
+      const marginBottom = 80;
+      if (rect.top < stickyH) {
+        // word hidden above sticky header — scroll up
+        const targetY = window.scrollY + rect.top - stickyH - 8;
+        window.scrollTo({ top: Math.max(0, targetY), behavior: 'smooth' });
+      } else if (rect.bottom > viewH - marginBottom) {
+        // word hidden below viewport — scroll down
+        const targetY = window.scrollY + rect.bottom - viewH + marginBottom;
+        window.scrollTo({ top: targetY, behavior: 'smooth' });
+      }
+    });
+  });
+}
 
 init();
 render();
